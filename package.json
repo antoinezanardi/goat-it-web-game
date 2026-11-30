@@ -134,7 +134,7 @@
     "lint-staged": "^17.6.2",
     "mongodb": "^7.9.1",
     "nuxt": "^4.7.0",
-    "nuxt-schema-org": "^7.0.1",
+    "nuxt-schema-org": "^7.1.2",
     "nuxt-seo-utils": "^9.1.1",
     "nuxt-site-config": "^5.0.4",
     "nuxtseo-devtools-host": "^1.0.3",
