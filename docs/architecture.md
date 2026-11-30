@@ -283,7 +283,7 @@ Layouts remain at `app/layouts/<Layout>/` with stable filenames/path-derived key
 - Connectivity UI: `app/composables/ui/useConnectivityStatus/` (transition/timer behavior) and
   `app/components/shared/ui/OfflineStatusIndicator/` (presentation). The indicator is mounted once in
   `app/App.vue`.
-- Workbox configuration lives in `nuxt.config.ts` under `pwa.workbox`; there is no hand-written service
+- Workbox configuration lives in `nuxt.config.ts` under `pwa.generateSW`; there is no hand-written service
   worker source. Behavior and limitations are owned by [PWA](pwa.md).
 - Manifest generation: `shared/utils/helpers/pwa/manifest/` owns the pure localized-manifest builder and the
   validated translation loader (unit-tested in the `node` project). `nuxt.config.ts` keeps only the locale
