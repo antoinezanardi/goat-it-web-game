@@ -207,8 +207,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@goat-it/schemas':
-        specifier: ^0.0.26
-        version: 0.0.26(@faker-js/faker@10.6.0)(zod@4.6.7)
+        specifier: ^0.0.29
+        version: 0.0.29(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@iconify-json/lucide':
         specifier: ^1.2.160
         version: 1.2.160
@@ -1245,8 +1245,8 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@goat-it/schemas@0.0.26':
-    resolution: {integrity: sha512-QoZZVYKfFFCO5P3KxdPaVTH/NNyKq9VuifCQ4B9bz3OCy5voXR+oJqR0OmwTaJlBUd2w1hbFpYMdHkeBaQW3lw==}
+  '@goat-it/schemas@0.0.29':
+    resolution: {integrity: sha512-Ms/Ob72Aq+jwKq+gVFyn9yitWWr+sjryQa86GdP0P5459gXGCoVCDG2ey7ZmXZBW9y66951yQH1HyDZPb3DIPA==}
     peerDependencies:
       '@faker-js/faker': '>=10.6.0'
       zod: ^4.6.7
@@ -11436,10 +11436,10 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.46(typescript@6.0.3)
 
-  '@goat-it/schemas@0.0.26(@faker-js/faker@10.6.0)(zod@4.6.7)':
+  '@goat-it/schemas@0.0.29(@faker-js/faker@10.6.0)(zod@4.6.7)':
     dependencies:
       '@faker-js/faker': 10.6.0
-      type-fest: 5.10.0
+      type-fest: 6.0.3
       zod: 4.6.7
 
   '@html-validate/stylish@6.0.0': {}
