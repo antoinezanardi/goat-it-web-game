@@ -33,13 +33,16 @@ manifest, icons, and the static app background color.
 
 ## 2. Service-worker precache
 
-`pwa.workbox.globPatterns` precaches only the offline shell from `.output/public`
+`pwa.generateSW.globPatterns` precaches only the offline shell from `.output/public`
 (`.nuxt/test/output/public` for acceptance builds): `offline/index.html`, the Nuxt entry stylesheet
 (`_nuxt/entry.*.css`), and the self-hosted Geist fonts. `globIgnores` excludes the unused
 `offline/_payload.json`; screenshots are not part of the precache. `@vite-pwa/nuxt` also adds `**/_payload.json`
-and the small `_nuxt/builds/**/*.json` app-manifest files. `maximumFileSizeToCacheInBytes` is a deliberate
-512 KiB: a shell asset that grows past it is excluded from the precache with a Workbox warning, and the
-`@pwa` acceptance test then fails because the expected shell entry is missing.
+and the small `_nuxt/builds/**/*.json` app-manifest files; `globStrict` stays `false` so the module-added payload
+pattern does not fail the build when `globIgnores` removes its only match. `pwa.maximumFileSizeToCacheInBytes` is
+a deliberate 512 KiB with `pwa.throwMaximumFileSizeToCacheInBytes` set to `false`: a shell asset that grows past
+the cap is excluded from the precache with a Workbox warning instead of failing the build, and the `@pwa`
+acceptance test then fails because the expected shell entry is missing. `cleanupOutdatedCaches` is explicitly
+`true` because the module no longer forces it.
 
 The precache holds 7 entries / ~0.21 MiB (the module also precaches the 1 KiB manifest). Lazy `_nuxt/*.js`
 chunks, `_i18n` bundles, icons, images, and screenshots are not precached. They are fetched on demand and left
@@ -49,7 +52,7 @@ available offline.
 Vite-hashed assets under `_nuxt/` are cached with a `null` revision because their filename is already
 versioned; other files get a content revision.
 
-`workbox.navigateFallback` stays explicitly `null`. The module defaults it to the base URL when the key is
+`generateSW.navigateFallback` stays explicitly `null`. The module defaults it to the base URL when the key is
 absent, and a Workbox `NavigationRoute` would serve a configured document for every matching navigation,
 including online ones. The fallback must be network-failure-only, so no navigation route is registered.
 
@@ -134,7 +137,7 @@ manual Retry.
 - **Fallback never appears:** confirm the build is recent (`pnpm run test:acceptance:build`), that
   `.nuxt/test/output/public/sw.js` contains the fallback plugin and an `offline` precache entry, and that the
   service worker is active and controlling the page in DevTools → Application.
-- **Fallback appears while online:** verify `navigateFallback` is still `null` and the runtime route matches
+- **Fallback appears while online:** verify `generateSW.navigateFallback` is still `null` and the runtime route matches
   `request.mode === "navigate"` only.
 - **Stale fallback copy:** the HTML entry is content-hashed by the precache manifest; a redeploy plus a fresh
   service-worker install refreshes it. No `additionalManifestEntries` entry pins it.
