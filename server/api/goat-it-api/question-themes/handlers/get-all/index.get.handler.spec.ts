@@ -118,11 +118,7 @@ describe("Server Goat It API Question Themes Get Handler", () => {
       const fetchError = new Error("Network error");
       vi.mocked($fetch).mockRejectedValue(fetchError);
 
-      try {
-        await getQuestionThemesHandler(mockedEvent);
-      } catch(error: unknown) {
-        void error;
-      }
+      await getQuestionThemesHandler(mockedEvent).catch(() => undefined);
 
       expect(throwGoatItApiError).toHaveBeenCalledExactlyOnceWith(fetchError);
     });
@@ -133,11 +129,7 @@ describe("Server Goat It API Question Themes Get Handler", () => {
         throw zodError;
       });
 
-      try {
-        await getQuestionThemesHandler(mockedEvent);
-      } catch(error: unknown) {
-        void error;
-      }
+      await getQuestionThemesHandler(mockedEvent).catch(() => undefined);
 
       expect(throwGoatItApiError).toHaveBeenCalledExactlyOnceWith(zodError);
     });
