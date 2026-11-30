@@ -93,7 +93,7 @@
     "@cucumber/cucumber": "^13.3.0",
     "@eslint/config-inspector": "^3.5.0",
     "@faker-js/faker": "^10.6.0",
-    "@goat-it/schemas": "^0.0.26",
+    "@goat-it/schemas": "^0.0.29",
     "@iconify-json/lucide": "^1.2.160",
     "@nuxt/content": "^3.17.0",
     "@nuxt/eslint": "^1.17.0",
