@@ -50,8 +50,7 @@ describe("useGsap", () => {
 
     try {
       await freshUseGsap().loadGsap();
-    } catch(error: unknown) {
-      void error;
+    } catch {
       gsapImportState.shouldFail = false;
     }
 
