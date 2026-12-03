@@ -19,7 +19,7 @@ function mockElementRect(): DOMRect {
     right: SCROLL_ELEMENT_WIDTH,
     bottom: SCROLL_ELEMENT_SIZE,
     left: 0,
-    toJSON() {
+    toJSON(): DOMRect {
       return this;
     },
   };
