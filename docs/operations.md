@@ -52,6 +52,8 @@ The deploy job runs `scripts/dispatch-service-deploy.sh`. The helper dispatches 
 - the correlation ID is `<repository>-<run_id>-<run_attempt>`, which the broker appends to its run title; the helper retries the lookup 36 times, 5 seconds apart, then runs `gh run watch <run> --exit-status`, so a failed broker run fails this repository's deploy job;
 - the deploy job timeout is 20 minutes so it can outlast the broker run; the public health check below still runs after it.
 
+If the broker run cannot be found, the dispatch was still accepted and the deployment outcome is unknown; inspect the broker run before retrying or rolling back.
+
 `INFRA_DEPLOY_TOKEN` is the only deployment credential this repository uses. It is a repository secret containing a fine-grained personal access token with **Actions: read and write** on `antoinezanardi/goat-it-infra`; the deploy job passes it to the helper as `GH_TOKEN`. The broker records each deployment in the infra repository's run history and in `/home/debian/goat-it-state/deploy-history.log` on the VPS.
 
 ### Legacy SSH deployment (retired)

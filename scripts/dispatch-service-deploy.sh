@@ -50,13 +50,16 @@ gh workflow run "$infra_workflow" \
 
 run_id=""
 for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
-  run_id=$(gh run list \
+  if ! run_id=$(gh run list \
     --repo "$infra_repository" \
     --workflow "$infra_workflow" \
     --event workflow_dispatch \
     --limit 30 \
     --json databaseId,displayTitle \
-    --jq ".[] | select(.displayTitle | contains(\"$CORRELATION_ID\")) | .databaseId")
+    --jq ".[] | select(.displayTitle | contains(\"$CORRELATION_ID\")) | .databaseId"); then
+    run_id=""
+    echo "::warning::Could not list the infra broker runs (attempt ${attempt}/${max_attempts})." >&2
+  fi
 
   if [[ -n "$run_id" ]]; then
     break
