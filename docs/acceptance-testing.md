@@ -999,6 +999,13 @@ app, so the service worker is real:
 - wait for installation and precache (`navigator.serviceWorker.ready`, an `/offline` cache entry, and a
   non-null `navigator.serviceWorker.controller`) before switching the browser offline;
 - use `context.setOffline(true|false)` and poll `navigator.onLine` before asserting UI transitions;
+- while offline, also register a `context.route("**")` handler that aborts every service-worker-originated
+  network request (except service-worker script transfer) with `internetdisconnected`, and removes it when
+  going back online. Chromium applies `context.setOffline` emulation per target, and a service-worker target
+  that starts or restarts around the navigation can issue its `fetch()` before that emulation is applied,
+  serving the requested page from the live server instead of the precached fallback. The route makes the
+  offline window deterministic for worker-originated fetches; it is not a retry and does not mask a missing
+  fallback, since the fallback document is still asserted from the rendered page;
 - direct offline navigations and reloads use a dedicated step that does **not** wait for Nuxt hydration (the
   fallback page has no app instance);
 - failure-path toasts are provoked with `context.route(...).fulfill` (HTTP response) or
