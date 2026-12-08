@@ -1108,6 +1108,8 @@ docker compose -f docker/goat-it-api-sandbox/docker-compose.yml up -d
 
 Each worker targets its own sandbox instance at `http://localhost:<9090 + worker ID>`.
 
+The API image runs with `NODE_ENV=production`, so its environment schema requires `SENTRY_ENVIRONMENT` to be `staging` or `production` and `SENTRY_DSN` to be non-empty: without them the container exits during environment validation and every health check fails with `ECONNREFUSED`. The compose file sets `SENTRY_ENVIRONMENT` to `staging` and a non-routable `*.invalid` DSN, so no event ever leaves the sandbox.
+
 ### 9.2 MongoDB reset
 
 Before each scenario, the `Before` hook calls `resetSandboxData(this.mongoDb)`, which runs `db.dropDatabase()` on the sandbox database through the worker's MongoDB connection. The connection is created once in `BeforeAll` via `getMongoClient(workerId)` and `getMongoDatabase(client)`, and closed in `AfterAll`. This ensures each test starts with a clean state.

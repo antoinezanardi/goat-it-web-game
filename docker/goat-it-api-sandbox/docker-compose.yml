@@ -19,6 +19,10 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9090:9090"
     restart: unless-stopped
@@ -54,6 +58,10 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9091:9091"
     restart: unless-stopped
@@ -89,6 +97,10 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9092:9092"
     restart: unless-stopped
@@ -124,6 +136,10 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9093:9093"
     restart: unless-stopped
