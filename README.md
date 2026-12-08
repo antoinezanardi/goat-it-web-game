@@ -124,7 +124,7 @@ docker run -p 3002:3002 \
   goat-it-web-game
 ```
 
-Health, readiness, container shutdown, and post-deploy verification are documented in the **[operations reference](docs/operations.md)**.
+Health, readiness, deployment, container shutdown, and post-deploy verification are documented in the **[operations reference](docs/operations.md)**.
 
 ### 🐐💽 Goat It API sandbox
 

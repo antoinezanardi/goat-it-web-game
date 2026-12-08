@@ -316,10 +316,13 @@ export default defineNuxtConfig({
   pwa: {
     registerType: "autoUpdate",
     manifest: pwaManifest,
-    workbox: {
+    maximumFileSizeToCacheInBytes: 512 * 1024,
+    throwMaximumFileSizeToCacheInBytes: false,
+    generateSW: {
+      cleanupOutdatedCaches: true,
       globPatterns: ["offline/index.html", "_nuxt/entry.*.css", "fonts/**/*.{woff2,otf}"],
       globIgnores: ["**/offline/_payload.json"],
-      maximumFileSizeToCacheInBytes: 512 * 1024,
+      globStrict: false,
       navigateFallback: null,
       runtimeCaching: [
         {

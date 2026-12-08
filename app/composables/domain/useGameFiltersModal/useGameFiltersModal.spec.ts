@@ -309,11 +309,7 @@ describe("useGameFiltersModal", () => {
       syncQuestionsWithGameSettings.mockRejectedValue(new Error("sync failed"));
       const { applyFilters, isApplyFiltersPending } = useGameFiltersModal({ syncQuestionsWithGameSettings, getFiltersButton });
 
-      try {
-        await applyFilters(createDraft());
-      } catch(error: unknown) {
-        void error;
-      }
+      await applyFilters(createDraft()).catch(() => undefined);
 
       expect(isApplyFiltersPending.value).toBe(false);
     });

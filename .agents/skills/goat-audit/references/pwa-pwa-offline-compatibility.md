@@ -51,7 +51,7 @@ manual compatibility verification, progressive enhancement (no-JS, blocked stora
   Evidence: `static` · Diff: ✓ · Severity: low · Look: `shared/utils/helpers/pwa/**` · Src: [7]
 - **[PWA-11] Coherent manifest locale strategy** — The manifest locale strategy is single and documented: either one manifest built from the build-time default locale (equal to the runtime default) or per-locale manifest URLs; `id` and `start_url` are identical for every locale, and manifest `lang`/`dir` are never relied on for behaviour (MDN: not implemented).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/pwa/**`, `nuxt.config.ts` · Src: [10], [3], project: docs/pwa.md §1
-- **[PWA-12] No plugin manifest defaults leak** — The `pwa.manifest` object sets `name`, `short_name`, `description`, `theme_color`, `background_color`, `lang`, `start_url` and `scope` explicitly, because vite-plugin-pwa otherwise fills `theme_color: "#42b883"`, `background_color: "#ffffff"` and `lang: "en"` (verified: vite-plugin-pwa 1.3.0).
+- **[PWA-12] No plugin manifest defaults leak** — The `pwa.manifest` object sets `name`, `short_name`, `description`, `theme_color`, `background_color`, `lang`, `start_url` and `scope` explicitly, because `@unplugin-pwa/core` otherwise fills `theme_color: "#42b883"`, `background_color: "#ffffff"` and `lang: "en"` (verified: @unplugin-pwa/core 0.0.8 via @vite-pwa/nuxt 2.0.4).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `shared/utils/helpers/pwa/**`, `nuxt.config.ts` · Src: [21]
 
 ## 2. Service-worker updates
@@ -64,7 +64,7 @@ manual compatibility verification, progressive enhancement (no-JS, blocked stora
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `app/**/*.vue` · Src: [16], [17]
 - **[PWA-16] Periodic update checks** — Long game sessions get update checks through `pwa.client.periodicSyncForUpdates` (interval in seconds, e.g. `3600`), or `docs/pwa.md` states why navigation-triggered update checks suffice (verified: @vite-pwa/nuxt 1.1.1).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts`, `docs/pwa.md` · Src: [16], [18], [11]
-- **[PWA-17] Outdated precaches cleaned** — `pwa.workbox.cleanupOutdatedCaches` is not overridden to `false` (vite-plugin-pwa defaults it to `true`), so obsolete Workbox precaches are deleted on activation (verified: vite-plugin-pwa 1.3.0).
+- **[PWA-17] Outdated precaches cleaned** — `pwa.generateSW.cleanupOutdatedCaches` is `true` explicitly, because workbox-build defaults it to `false` and the module no longer forces it, so obsolete Workbox precaches are deleted on activation (verified: @vite-pwa/workbox-build 8.0.15 via @vite-pwa/nuxt 2.0.4).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts` · Src: [21], [14]
 - **[PWA-18] Stable service-worker URL** — The worker stays at the unversioned `/sw.js` (no `pwa.filename` with a hash or version), and any change of the registration URL is handled as a breaking change with the old URL replaced by a kill-switch worker.
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts` · Src: [11], [28]
@@ -73,7 +73,7 @@ manual compatibility verification, progressive enhancement (no-JS, blocked stora
 
 ## 3. Precache scope
 
-- **[PWA-20] Narrow globPatterns** — `pwa.workbox.globPatterns` lists only the offline shell (the prerendered offline document, the entry stylesheet it links, self-hosted fonts) and never `**/*` or broad extensions such as `**/*.{js,css,html,png,svg,json}`.
+- **[PWA-20] Narrow globPatterns** — `pwa.generateSW.globPatterns` lists only the offline shell (the prerendered offline document, the entry stylesheet it links, self-hosted fonts) and never `**/*` or broad extensions such as `**/*.{js,css,html,png,svg,json}`.
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `nuxt.config.ts` · Src: [25], [20], project: docs/pwa.md §2
 - **[PWA-21] Offline shell actually precached** — The built `sw.js` precache manifest contains the offline HTML entry, the entry stylesheet it links and the self-hosted woff2 fonts.
   Evidence: `artifact` · Diff: ✗ · Core: ✓ · Severity: high · Src: [25], [14]
@@ -81,16 +81,16 @@ manual compatibility verification, progressive enhancement (no-JS, blocked stora
   Evidence: `artifact` · Diff: ✗ · Severity: medium · Src: [25], project: docs/pwa.md §2
 - **[PWA-23] Precache budget respected** — The precache manifest in the built `sw.js` holds at most 10 entries and its shell stays within the 512 KiB budget documented in `docs/pwa.md`.
   Evidence: `artifact` · Diff: ✗ · Severity: medium · Src: [25], [26], project: docs/pwa.md §7
-- **[PWA-24] Deliberate per-file size cap** — `pwa.workbox.maximumFileSizeToCacheInBytes` is set explicitly (currently `512 * 1024`) instead of the 2097152-byte default, and no required shell asset exceeds it, since larger files are skipped with only a build warning (verified: workbox-build 7.4.1).
+- **[PWA-24] Deliberate per-file size cap** — `pwa.maximumFileSizeToCacheInBytes` is set explicitly (currently `512 * 1024`) instead of the 2097152-byte default, with `pwa.throwMaximumFileSizeToCacheInBytes` set to `false` so larger files are skipped with only a build warning (verified: @vite-pwa/workbox-build 8.0.15).
   Evidence: `static` · Diff: ✓ · Severity: medium · Look: `nuxt.config.ts` · Src: [23], [25]
 - **[PWA-25] No build artefacts precached** — The precache manifest contains no `.map`, `.vite/manifest.json`, unused `offline/_payload.json`, coverage or report file.
   Evidence: `artifact` · Diff: ✗ · Severity: medium · Src: [20], [25]
 
 ## 4. Runtime caching
 
-- **[PWA-26] Network-only navigations with precached fallback** — `pwa.workbox.runtimeCaching` contains one route matching `sameOrigin && request.mode === "navigate"` with `handler: "NetworkOnly"` and `precacheFallback: { fallbackURL: "/offline" }`, and its `urlPattern` callback is self-contained (it is stringified into `sw.js`).
+- **[PWA-26] Network-only navigations with precached fallback** — `pwa.generateSW.runtimeCaching` contains one route matching `sameOrigin && request.mode === "navigate"` with `handler: "NetworkOnly"` and `precacheFallback: { fallbackURL: "/offline" }`, and its `urlPattern` callback is self-contained (it is stringified into `sw.js`).
   Evidence: `static` · Diff: ✓ · Core: ✓ · Severity: high · Look: `nuxt.config.ts` · Src: [14], [25], project: docs/pwa.md §3
-- **[PWA-27] navigateFallback explicitly null** — `pwa.workbox.navigateFallback` is present and `null`, because `@vite-pwa/nuxt` sets it to the app `baseURL` when the key is absent and a `NavigationRoute` would then serve a cached document for online navigations (verified: @vite-pwa/nuxt 1.1.1).
+- **[PWA-27] navigateFallback explicitly null** — `pwa.generateSW.navigateFallback` is present and `null`, because `@vite-pwa/nuxt` sets it to the app `baseURL` when the key is absent and a `NavigationRoute` would then serve a cached document for online navigations (verified: @vite-pwa/nuxt 2.0.4).
   Evidence: `static` · Diff: ✓ · Severity: high · Look: `nuxt.config.ts` · Src: [22], [14], project: docs/pwa.md §2
 - **[PWA-28] Built worker has no navigation route** — The built `sw.js` contains `NetworkOnly` with `PrecacheFallbackPlugin` and no `NavigationRoute`/`createHandlerBoundToURL` for `/` or `index.html`.
   Evidence: `artifact` · Diff: ✗ · Severity: high · Src: [14], project: docs/pwa.md §7

@@ -156,11 +156,7 @@ describe("Server Goat It API Questions Find Get Handler", () => {
       const fetchError = new Error("Network error");
       vi.mocked($fetch).mockRejectedValue(fetchError);
 
-      try {
-        await findQuestionsHandler(mockedEvent);
-      } catch(error: unknown) {
-        void error;
-      }
+      await findQuestionsHandler(mockedEvent).catch(() => undefined);
 
       expect(throwGoatItApiError).toHaveBeenCalledExactlyOnceWith(fetchError);
     });
@@ -171,11 +167,7 @@ describe("Server Goat It API Questions Find Get Handler", () => {
         throw zodError;
       });
 
-      try {
-        await findQuestionsHandler(mockedEvent);
-      } catch(error: unknown) {
-        void error;
-      }
+      await findQuestionsHandler(mockedEvent).catch(() => undefined);
 
       expect(throwGoatItApiError).toHaveBeenCalledExactlyOnceWith(zodError);
     });

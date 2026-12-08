@@ -4,7 +4,7 @@
 
 services:
   api-0:
-    image: antoinezanardi/goat-it-api:develop
+    image: antoinezanardi/goat-it-api:develop@sha256:d73f9acf32c412843879a6dd8a4522d0dcc25ad92af927d9ac5c11c1c9a33521
     container_name: goat-it-api-sandbox-0
     depends_on:
       mongodb-0:
@@ -19,13 +19,17 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9090:9090"
     restart: unless-stopped
 
   mongodb-0:
     container_name: goat-it-api-sandbox-mongodb-0
-    image: mongo:9
+    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
     ports:
       - "127.0.0.1:27117:27017"
     volumes:
@@ -39,7 +43,7 @@ services:
     restart: unless-stopped
 
   api-1:
-    image: antoinezanardi/goat-it-api:develop
+    image: antoinezanardi/goat-it-api:develop@sha256:d73f9acf32c412843879a6dd8a4522d0dcc25ad92af927d9ac5c11c1c9a33521
     container_name: goat-it-api-sandbox-1
     depends_on:
       mongodb-1:
@@ -54,13 +58,17 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9091:9091"
     restart: unless-stopped
 
   mongodb-1:
     container_name: goat-it-api-sandbox-mongodb-1
-    image: mongo:9
+    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
     ports:
       - "127.0.0.1:27118:27017"
     volumes:
@@ -74,7 +82,7 @@ services:
     restart: unless-stopped
 
   api-2:
-    image: antoinezanardi/goat-it-api:develop
+    image: antoinezanardi/goat-it-api:develop@sha256:d73f9acf32c412843879a6dd8a4522d0dcc25ad92af927d9ac5c11c1c9a33521
     container_name: goat-it-api-sandbox-2
     depends_on:
       mongodb-2:
@@ -89,13 +97,17 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9092:9092"
     restart: unless-stopped
 
   mongodb-2:
     container_name: goat-it-api-sandbox-mongodb-2
-    image: mongo:9
+    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
     ports:
       - "127.0.0.1:27119:27017"
     volumes:
@@ -109,7 +121,7 @@ services:
     restart: unless-stopped
 
   api-3:
-    image: antoinezanardi/goat-it-api:develop
+    image: antoinezanardi/goat-it-api:develop@sha256:d73f9acf32c412843879a6dd8a4522d0dcc25ad92af927d9ac5c11c1c9a33521
     container_name: goat-it-api-sandbox-3
     depends_on:
       mongodb-3:
@@ -124,13 +136,17 @@ services:
       API_KEY_HMAC_SECRET: "test_hmac_secret_key_for_api_key_signing_1234"
       ADMIN_API_KEY: "test_admin_api_key_for_testing"
       GAME_API_KEY: "test_game_api_key_for_testing"
+      # The API image runs NODE_ENV=production, so its env schema requires a Sentry environment
+      # and a non-empty DSN. The `.invalid` host is non-routable: no event ever leaves the sandbox.
+      SENTRY_DSN: "https://acceptance@acceptance.invalid/1"
+      SENTRY_ENVIRONMENT: "staging"
     ports:
       - "127.0.0.1:9093:9093"
     restart: unless-stopped
 
   mongodb-3:
     container_name: goat-it-api-sandbox-mongodb-3
-    image: mongo:9
+    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
     ports:
       - "127.0.0.1:27120:27017"
     volumes:

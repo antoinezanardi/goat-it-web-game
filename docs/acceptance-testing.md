@@ -536,6 +536,10 @@ step-definitions/
 │       └── element.when-steps.helpers.ts
 ├── form/                   # Form input interactions
 │   └── form.when-steps.ts
+├── http/                   # HTTP requests to any route
+│   ├── helpers/
+│   │   └── http.when-steps.helpers.ts
+│   └── http.when-steps.ts
 ├── keyboard/               # Keyboard actions
 │   └── keyboard.when-steps.ts
 ├── locale/                 # Locale switching
@@ -583,7 +587,7 @@ Steps are split into **generic** (reusable across all domains) and **domain-spec
 
 | Category        | Domains                                                                                                        |
 |-----------------|----------------------------------------------------------------------------------------------------------------|
-| Generic         | `accessibility`, `element`, `form`, `keyboard`, `locale`, `modal`, `navigation`, `text`, `toast`             |
+| Generic         | `accessibility`, `element`, `form`, `http`, `keyboard`, `locale`, `modal`, `navigation`, `text`, `toast`     |
 | Domain-specific | `question-theme`, `question`                                                                                   |
 
 **Sub-feature step grouping:** When a domain has a distinct sub-feature with its own unique steps (e.g., source URL tag interactions within questions), those steps are grouped in a subdirectory: `step-definitions/question/source-url-tag/`. The naming follows `<domain>-<sub-feature>.<step-type>-steps.ts`.
@@ -1104,6 +1108,8 @@ docker compose -f docker/goat-it-api-sandbox/docker-compose.yml up -d
 
 Each worker targets its own sandbox instance at `http://localhost:<9090 + worker ID>`.
 
+The API image runs with `NODE_ENV=production`, so its environment schema requires `SENTRY_ENVIRONMENT` to be `staging` or `production` and `SENTRY_DSN` to be non-empty: without them the container exits during environment validation and every health check fails with `ECONNREFUSED`. The compose file sets `SENTRY_ENVIRONMENT` to `staging` and a non-routable `*.invalid` DSN, so no event ever leaves the sandbox.
+
 ### 9.2 MongoDB reset
 
 Before each scenario, the `Before` hook calls `resetSandboxData(this.mongoDb)`, which runs `db.dropDatabase()` on the sandbox database through the worker's MongoDB connection. The connection is created once in `BeforeAll` via `getMongoClient(workerId)` and `getMongoDatabase(client)`, and closed in `AfterAll`. This ensures each test starts with a clean state.
@@ -1135,6 +1141,7 @@ If the sandbox is not healthy after all retries, the test suite fails immediatel
    | `navigation`    | Given: navigate to page. When: reload page. Then: assert current page.                                  |
    | `element`       | When: click, hover, scroll (by role + name). Then: visible, hidden, disabled, enabled (by role + name). |
    | `form`          | When: fill input, clear input (by accessible name).                                                     |
+   | `http`          | When: send a request to a route with any HTTP method (GET, HEAD, POST, PUT, PATCH, DELETE).              |
    | `keyboard`      | When: press any key.                                                                                    |
    | `text`          | When: click on text. Then: text visible/hidden.                                                         |
    | `toast`         | Then: toast with text visible (scoped to Notifications region).                                         |

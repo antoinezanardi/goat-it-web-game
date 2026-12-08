@@ -122,7 +122,7 @@ function toPrecachedPath(match: RegExpMatchArray): string[] {
 }
 
 function getServiceWorkerPrecachedPaths(serviceWorker: string): string[] {
-  return [...serviceWorker.matchAll(/\{url\s*:\s*["'](?<precachedPath>[^"']+)["']\s*,\s*revision\s*:/gu)].flatMap(toPrecachedPath);
+  return [...serviceWorker.matchAll(/\{url\s*:\s*["'`](?<precachedPath>[^"'`]+)["'`]\s*,\s*revision\s*:/gu)].flatMap(toPrecachedPath);
 }
 
 function toBuildOutputPath(precachedPath: string): string {
@@ -139,7 +139,7 @@ function expectServiceWorkerPrecachesOfflineFallback(): void {
 
   expect({
     hasFallbackEntry: getServiceWorkerPrecachedPaths(serviceWorker).includes(PWA_OFFLINE_FALLBACK_PATH),
-    hasFallbackPlugin: (/fallbackURL\s*:\s*["']\/offline["']/u).test(serviceWorker),
+    hasFallbackPlugin: (/fallbackURL\s*:\s*["'`]\/offline["'`]/u).test(serviceWorker),
   }).toStrictEqual({ hasFallbackEntry: true, hasFallbackPlugin: true });
 }
 

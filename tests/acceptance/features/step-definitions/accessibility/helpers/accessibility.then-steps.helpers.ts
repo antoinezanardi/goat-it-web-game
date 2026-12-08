@@ -7,15 +7,29 @@ import {
   AXE_TAGS,
   DESKTOP_VIEWPORT,
   MOBILE_VIEWPORT,
+  SETTLE_CONFIRMATION_DELAY_IN_MS,
 } from "#acceptance/features/step-definitions/accessibility/accessibility.steps.constants.ts";
 
-async function waitForAnimationsToSettle(world: GoatItWorld): Promise<void> {
-  await world.page.waitForFunction((): boolean => document.getAnimations().every(animation => {
+function isPageIdle(): boolean {
+  const vueTransitionClassPattern = /-(?:enter|leave)-(?:active|from|to)$/u;
+  const hasRunningFiniteAnimation = document.getAnimations().some(animation => {
     const iterations = animation.effect?.getTiming().iterations;
     const isInfinite = !Number.isFinite(iterations ?? 1);
 
-    return isInfinite || animation.playState !== "running";
-  }));
+    return !isInfinite && animation.playState !== "finished" && animation.playState !== "idle";
+  });
+  const hasVueTransitionInProgress = [...document.querySelectorAll("[class]")].some(element => [...element.classList].some(token => vueTransitionClassPattern.test(token)));
+
+  return !hasRunningFiniteAnimation && !hasVueTransitionInProgress;
+}
+
+async function waitForAnimationsToSettle(world: GoatItWorld): Promise<void> {
+  await world.page.waitForFunction(isPageIdle, undefined, { polling: "raf" });
+  await world.page.waitForTimeout(SETTLE_CONFIRMATION_DELAY_IN_MS);
+  const isStillIdle = await world.page.evaluate(isPageIdle);
+  if (!isStillIdle) {
+    await waitForAnimationsToSettle(world);
+  }
 }
 
 async function checkAccessibility(world: GoatItWorld, mode: "desktop" | "mobile"): Promise<void> {
