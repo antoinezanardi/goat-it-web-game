@@ -1,6 +1,6 @@
 # Operations
 
-Operational contract for health checking, deployment verification, and shutdown of the Goat It Web Game container.
+Operational contract for health checking, deployment, post-deploy verification, and shutdown of the Goat It Web Game container.
 Architecture and file placement are owned by [Architecture](architecture.md); request hardening and error-tracking data collection are owned by [Security](security.md).
 
 ## Health endpoints
@@ -36,15 +36,53 @@ Nitro handles `SIGTERM` and `SIGINT` itself and keeps its 30-second default shut
 
 **External deployment requirement:** the container runtime must allow about 35 seconds between `SIGTERM` and `SIGKILL`, so Nitro's 30-second budget is never cut short. Docker on Linux defaults to a 10-second stop grace, so the Compose/runtime configuration supplied outside this repository must raise it (for example `stop_grace_period: 35s` in Compose, or `docker stop --time 35`). This is not a Dockerfile instruction: `HEALTHCHECK` and `STOPSIGNAL` do not set the stop grace period.
 
+## Deployment
+
+Both environments deploy through the central service-deployment broker in `antoinezanardi/goat-it-infra` instead of opening an SSH session from this repository.
+
+| Trigger | Workflow | Broker environment | Broker service | Broker tag |
+| --- | --- | --- | --- | --- |
+| Push to `develop` | `deploy-to-staging.yml` | `preproduction` | `web-game` | `develop` |
+| Release created | `deploy-to-production.yml` | `production` | `web-game` | the release tag |
+
+The deploy job runs `scripts/dispatch-service-deploy.sh`. The helper dispatches `deploy-service.yml` on `main` in the infra repository with `environment`, `service`, `tag` and `correlation_id`, then waits for that run:
+
+- it fails before dispatching when `GH_TOKEN` is empty, so a missing token is a configuration error and never a silent skip;
+- every value reaches the script through `env:`; no workflow expression is interpolated into a shell body;
+- the correlation ID is `<repository>-<run_id>-<run_attempt>`, which the broker appends to its run title; the helper retries the lookup 36 times, 5 seconds apart, then runs `gh run watch <run> --exit-status`, so a failed broker run fails this repository's deploy job;
+- the deploy job timeout is 20 minutes so it can outlast the broker run; the public health check below still runs after it.
+
+`INFRA_DEPLOY_TOKEN` is the only deployment credential this repository holds. It is a repository secret containing a fine-grained personal access token with **Actions: read and write** on `antoinezanardi/goat-it-infra`; the deploy job passes it to the helper as `GH_TOKEN`. The broker records each deployment in the infra repository's run history and in `/home/debian/goat-it-state/deploy-history.log` on the VPS.
+
+### Legacy SSH deployment (retired)
+
+The previous staging and production workflows called the local `deploy` composite action, which connected to the VPS over SSH and ran an update script whose path came from a repository secret. That path is retired: no workflow references the SSH action or a VPS credential anymore. `.github/actions/deploy/` stays in the repository, unused, so the previous workflow revision remains available for rollback.
+
+After this change merges, the following repository secrets no longer feed any workflow and can be deleted:
+
+- `PREPRODUCTION_SERVER_SSH_PRIVATE_KEY`, `PREPRODUCTION_SERVER_SSH_USER`, `PREPRODUCTION_SERVER_SSH_ADDRESS`, `PREPRODUCTION_SERVER_KNOWN_HOSTS`, `PREPRODUCTION_UPDATE_SCRIPT_FULL_PATH`;
+- `PRODUCTION_SERVER_SSH_PRIVATE_KEY`, `PRODUCTION_SERVER_SSH_USER`, `PRODUCTION_SERVER_SSH_ADDRESS`, `PRODUCTION_SERVER_KNOWN_HOSTS`, `PRODUCTION_UPDATE_SCRIPT_FULL_PATH`.
+
+Only `antoinezanardi/goat-it-infra` keeps VPS SSH keys after that cleanup.
+
+### Rollback
+
+The broker deploys any image tag that exists in the registry, so rolling back does not require this repository to change:
+
+- production: dispatch `deploy-service.yml` with `environment=production`, `service=web-game` and the previous release tag (for example `v1.11.0`);
+- preproduction: `develop` is a mutable tag, so a preproduction rollback is a forward fix; merge the fix, let the staging workflow rebuild the image, and deploy it through the broker again.
+
+Run the dispatch by hand with `gh workflow run deploy-service.yml --repo antoinezanardi/goat-it-infra --ref main`, and use a correlation ID that identifies the rollback. The broker run history is the deployment history; the immutable release tags remain the production rollback targets.
+
 ## Post-deploy smoke verification
 
-The staging and production workflows run the `health-check` composite action as a separate step after the SSH deploy step. The action executes `scripts/post-deploy-health-check.sh` against `<site-url>/healthz`:
+The staging and production workflows run the `health-check` composite action as a separate step after the broker dispatch succeeds. The action executes `scripts/post-deploy-health-check.sh` against `<site-url>/healthz`:
 
 - 5 attempts, 5 seconds apart, with a 3-second request timeout each;
 - only HTTP `200` passes; every other status, timeout, or connection error keeps retrying;
 - after the last failed attempt the step exits non-zero and fails the deployment job.
 
-The gate proves the deployed web server answers. It does not prove that the Goat It API is ready, does not verify a build SHA, and does not roll back. It uses the existing `PREPRODUCTION_SITE_URL` and `PRODUCTION_SITE_URL` repository variables, so no new secret or variable is required.
+The gate proves the deployed web server answers. It does not prove that the Goat It API is ready, does not verify a build SHA, and does not roll back. It uses the existing `PREPRODUCTION_SITE_URL` and `PRODUCTION_SITE_URL` repository variables.
 
 ## Error tracking
 
