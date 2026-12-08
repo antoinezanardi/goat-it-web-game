@@ -133,7 +133,7 @@
     "is-ci": "^4.1.0",
     "lint-staged": "^17.6.3",
     "mongodb": "^7.9.1",
-    "nuxt": "^4.7.0",
+    "nuxt": "^4.7.1",
     "nuxt-schema-org": "^7.1.2",
     "nuxt-seo-utils": "^9.1.2",
     "nuxt-site-config": "^5.1.1",
