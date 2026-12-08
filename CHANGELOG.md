@@ -1,5 +1,79 @@
 # 🐐👑 Goat It Web Game Versioning Changelog
 
+## [1.11.1](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.11.0...v1.11.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **acceptance-tests:** pass the Sentry env the API sandbox requires ([#716](https://github.com/antoinezanardi/goat-it-web-game/issues/716)) ([bec218c](https://github.com/antoinezanardi/goat-it-web-game/commit/bec218cd038c47f95e7bd3dc2622c901c79d30dc)), references [#1447](https://github.com/antoinezanardi/goat-it-web-game/issues/1447) [#1447](https://github.com/antoinezanardi/goat-it-web-game/issues/1447)
+* **health:** answer HEAD requests on health probes ([#601](https://github.com/antoinezanardi/goat-it-web-game/issues/601)) ([0466cab](https://github.com/antoinezanardi/goat-it-web-game/commit/0466cabd9942d83fb44cebdbc8db9c1143b14eda))
+
+### ✅ Tests
+
+* **accessibility:** stabilize game page accessibility audits ([#693](https://github.com/antoinezanardi/goat-it-web-game/issues/693)) ([8b51fa8](https://github.com/antoinezanardi/goat-it-web-game/commit/8b51fa8fbad7f5a9548312e2f5e1606c352c9253))
+* **unit:** align specs with unit-testing conventions ([#626](https://github.com/antoinezanardi/goat-it-web-game/issues/626)) ([1d2aa4b](https://github.com/antoinezanardi/goat-it-web-game/commit/1d2aa4b02f5d00d3c89606961d6da2a3fe6f4940))
+
+### 🔁 CI
+
+* **deploy:** dispatch the central service deploy broker ([#715](https://github.com/antoinezanardi/goat-it-web-game/issues/715)) ([eb56494](https://github.com/antoinezanardi/goat-it-web-game/commit/eb56494d50084c8ef00ad7ae68545870f33b4397))
+
+### 🧹 Chore
+
+* sync release v1.11.0 from main ([4806910](https://github.com/antoinezanardi/goat-it-web-game/commit/480691089f89ceec00866e70ce9e4aa668f296ec))
+
+### 📦 Upgraded Dependencies
+
+| Package | Version |
+| --- | :---: |
+| `pin dependencies` | `` |
+| `commitlint monorepo` | `^21.3.0` |
+| `@axe-core/playwright` | `^4.14.1` |
+| `@goat-it/schemas` | `^0.0.29` |
+| `@iconify-json/lucide` | `^1.2.162` |
+| `@nuxt/content` | `^3.17.0` |
+| `@nuxt/hints` | `^1.1.6` |
+| `@nuxt/test-utils` | `^4.4.0` |
+| `@nuxt/ui` | `^4.13.0` |
+| `@nuxtjs/i18n` | `^10.7.0` |
+| `@nuxtjs/robots` | `^7.1.0` |
+| `@nuxtjs/sitemap` | `^9.2.0` |
+| `@types/node` | `^26.6.11` |
+| `@vite-pwa/nuxt` | `v2` |
+| `@vue/test-utils` | `^2.6.0` |
+| `eslint` | `^10.16.0` |
+| `eslint-plugin-import-x` | `v4.18.1` |
+| `eslint-plugin-unicorn` | `v80` |
+| `gsap` | `^3.15.1` |
+| `lint-staged` | `^17.6.3` |
+| `mongodb` | `^7.9.1` |
+| `nuxt` | `^4.7.1` |
+| `nuxt-schema-org` | `^7.1.2` |
+| `nuxt-seo-utils` | `^9.1.2` |
+| `nuxt-site-config` | `^5.1.1` |
+| `nuxtseo-devtools-host` | `^1.0.3` |
+| `oxlint-tsgolint` | `^7.0.2009` |
+| `pnpm` | `v12.25.1` |
+| `radashi` | `^13.1.1` |
+| `rimraf` | `^6.1.4` |
+| `semantic-release` | `v26` |
+| `tailwindcss` | `^4.3.5` |
+| `type-fest` | `v6` |
+| `unhead` | `^3.5.4` |
+| `vite` | `^8.4.0` |
+| `vue-eslint-parser` | `^10.4.2` |
+| `docker/login-action digest` | `8aa5831` |
+| `github/codeql-action digest` | `915412f` |
+| `mongo:9 docker digest` | `b0c835c` |
+| `node.js` | `v26.14.0` |
+| `oxlint monorepo` | `^1.95.0` |
+| `playwright monorepo` | `^1.65.1` |
+| `pnpm/action-setup digest` | `73e4699` |
+| `sentry-javascript monorepo` | `^11.20.0` |
+| `sonarsource/sonarqube-scan-action action` | `v8.5` |
+| `sonarsource/sonarqube-scan-action digest` | `e805d87` |
+| `vitest monorepo` | `^5.1.2` |
+| `vue-language-tools monorepo` | `^3.3.14` |
+| `vueuse monorepo` | `^15.1.0` |
+
 ## [1.11.0](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.10.0...v1.11.0) (2026-11-01)
 
 ### 🚀 Features
