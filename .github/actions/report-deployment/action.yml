@@ -40,6 +40,10 @@ inputs:
     description: Directory holding the downloaded deploy-summary.json, finish phase only.
     required: false
     default: ""
+  deployment-id:
+    description: Deployment record ID returned by the start phase, finish phase only.
+    required: false
+    default: ""
   release-tag:
     description: Release tag used to find the merged release pull request, production finish phase only.
     required: false
@@ -49,10 +53,16 @@ inputs:
     required: false
     default: incident
 
+outputs:
+  deployment_id:
+    description: GitHub Deployment record ID created or reused by the report step.
+    value: ${{ steps.report.outputs.deployment_id }}
+
 runs:
   using: composite
   steps:
     - name: Report the deployment 🐑
+      id: report
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
@@ -66,6 +76,7 @@ runs:
         BROKER_RESULT: ${{ inputs.broker-result }}
         HEALTH_RESULT: ${{ inputs.health-result }}
         SUMMARY_PATH: ${{ inputs.summary-path }}
+        DEPLOYMENT_ID: ${{ inputs.deployment-id }}
         RELEASE_TAG: ${{ inputs.release-tag }}
         INCIDENT_LABEL: ${{ inputs.incident-label }}
       run: bash "$GITHUB_WORKSPACE/scripts/report-deployment.sh"

@@ -18,6 +18,7 @@
 #   BROKER_RESULT             Broker step outcome, finish phase only.
 #   HEALTH_RESULT             Health check step outcome, finish phase only.
 #   SUMMARY_PATH              Directory holding deploy-summary.json, finish phase only.
+#   DEPLOYMENT_ID             Deployment record ID returned by the start phase, finish phase only.
 #   RELEASE_TAG               Release tag used to find the merged release pull request, production finish phase only.
 #   INCIDENT_LABEL            Label applied to a production incident when it exists (default: incident).
 #   GITHUB_REPOSITORY         Owner/repository of the calling workflow (required).
@@ -25,6 +26,7 @@
 #   GITHUB_RUN_ATTEMPT        Calling workflow run attempt (required).
 #   GITHUB_SERVER_URL         GitHub server URL (default: https://github.com).
 #   GITHUB_ENV                GitHub Actions environment file receiving the deployment ID (start phase).
+#   GITHUB_OUTPUT             GitHub Actions output file receiving the deployment ID (start phase).
 #   GITHUB_STEP_SUMMARY       GitHub Actions step summary file receiving the deploy summary (finish phase).
 #
 # Exit codes: 0 always; a visibility failure is reported as a workflow warning.
@@ -35,6 +37,7 @@ set -euo pipefail
 readonly LIVE_STAGING_ENVIRONMENT_NAME="Live Staging"
 readonly LIVE_PRODUCTION_ENVIRONMENT_NAME="Live Production"
 readonly DEPLOYMENT_ID_VARIABLE="SHEPHERD_DEPLOYMENT_ID"
+readonly DEPLOYMENT_ID_OUTPUT_VARIABLE="deployment_id"
 readonly RELEASE_COMMENT_MARKER="<!-- goat-it-shepherd:deployment -->"
 readonly BROKER_REPOSITORY="antoinezanardi/goat-it-infra"
 readonly SUMMARY_FILE_NAME="deploy-summary.json"
@@ -122,14 +125,20 @@ function create_deployment {
   local ref="$1"
   local description="$2"
   local payload="$3"
+  local production_environment="false"
   local body
+
+  if [[ "${DEPLOYMENT_ENVIRONMENT}" == "production" ]]; then
+    production_environment="true"
+  fi
 
   body="$(jq -n \
     --arg ref "${ref}" \
     --arg environment "${DEPLOYMENT_ENVIRONMENT_NAME}" \
     --arg description "${description}" \
     --argjson payload "${payload}" \
-    '{ref: $ref, environment: $environment, description: $description, auto_merge: false, required_contexts: [], payload: $payload}')"
+    --argjson production_environment "${production_environment}" \
+    '{ref: $ref, environment: $environment, description: $description, auto_merge: false, required_contexts: [], production_environment: $production_environment, payload: $payload}')"
 
   printf '%s' "${body}" | gh api --method POST "repos/${GITHUB_REPOSITORY}/deployments" --input - --jq '.id'
 }
@@ -174,9 +183,18 @@ function load_summary {
 
   SUMMARY_FILE="${SUMMARY_PATH}/${SUMMARY_FILE_NAME}"
 
-  if [[ -f "${SUMMARY_FILE}" ]]; then
-    HAS_SUMMARY="true"
+  if [[ ! -f "${SUMMARY_FILE}" ]]; then
+    return 0
   fi
+
+  if ! jq -e . "${SUMMARY_FILE}" > /dev/null 2>&1; then
+    warn "The deploy summary file ${SUMMARY_FILE} is not valid JSON; the deployment result falls back to the broker and app health-step outcomes."
+    HAS_SUMMARY="false"
+
+    return 0
+  fi
+
+  HAS_SUMMARY="true"
 }
 
 function read_audit_line {
@@ -216,9 +234,19 @@ function report_start {
   fi
 
   if [[ -n "${GITHUB_ENV:-}" ]]; then
-    printf '%s=%s\n' "${DEPLOYMENT_ID_VARIABLE}" "${deployment_id}" >> "${GITHUB_ENV}"
+    if ! printf '%s=%s\n' "${DEPLOYMENT_ID_VARIABLE}" "${deployment_id}" >> "${GITHUB_ENV}"; then
+      warn "Could not share the deployment ID with the finish step; the finish step recreates the deployment record."
+    fi
   else
     warn "GITHUB_ENV is empty; the deployment ID is not shared with the finish step."
+  fi
+
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    if ! printf '%s=%s\n' "${DEPLOYMENT_ID_OUTPUT_VARIABLE}" "${deployment_id}" >> "${GITHUB_OUTPUT}"; then
+      warn "Could not expose the deployment ID as a step output; the finish step falls back to the environment file or to the correlation ID recovery."
+    fi
+  else
+    warn "GITHUB_OUTPUT is empty; the deployment ID is not exposed as a step output."
   fi
 
   if ! create_status "${deployment_id}" "queued" "${SERVICE} ${TAG} is queued" "${APP_RUN_URL}" "${ENVIRONMENT_URL}"; then
@@ -480,11 +508,42 @@ function write_step_summary {
   fi
 }
 
+function recover_deployment_id {
+  local deployments
+  local recovered_id=""
+
+  if ! deployments="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/deployments?per_page=100")"; then
+    warn "Could not list the deployments to recover the start record of correlation ID ${CORRELATION_ID}."
+
+    return 0
+  fi
+
+  if ! recovered_id="$(printf '%s' "${deployments}" | jq -r \
+    --arg environment "${DEPLOYMENT_ENVIRONMENT_NAME}" \
+    --arg correlation_id "${CORRELATION_ID}" \
+    '(add // [])
+      | map(select(.environment == $environment))
+      | map(. + {payload_object: ((try (if (.payload | type) == "string" then (.payload | fromjson) else .payload end) catch null) | if type == "object" then . else {} end)})
+      | map(select((.payload_object.correlation_id // "") == $correlation_id and ((.payload_object.recovered_from // "") == "")))
+      | first
+      | .id // empty')"; then
+    warn "Could not parse the deployments while recovering the start record of correlation ID ${CORRELATION_ID}."
+
+    return 0
+  fi
+
+  if [[ -z "${recovered_id}" ]]; then
+    warn "No start deployment record matched correlation ID ${CORRELATION_ID}; the finish step creates one."
+  fi
+
+  printf '%s' "${recovered_id}"
+}
+
 function report_finish {
   local broker_outcome="${BROKER_RESULT:-${UNKNOWN}}"
   local summary_result
   local health_outcome="${HEALTH_RESULT:-${UNKNOWN}}"
-  local deployment_id="${SHEPHERD_DEPLOYMENT_ID:-}"
+  local deployment_id="${DEPLOYMENT_ID:-${SHEPHERD_DEPLOYMENT_ID:-}}"
   local payload
   local deployment_state
   local description
@@ -521,6 +580,10 @@ function report_finish {
 
   if [[ -z "${FAILED_DIGEST}" ]]; then
     FAILED_DIGEST="${UNKNOWN}"
+  fi
+
+  if [[ -z "${deployment_id}" ]]; then
+    deployment_id="$(recover_deployment_id)"
   fi
 
   if [[ -z "${deployment_id}" ]]; then
