@@ -101,3 +101,7 @@ jobs:
           else
             gh pr edit "$existing" --repo "$REPOSITORY" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --add-assignee "antoinezanardi" --add-label "🏷️ release"
           fi
+          number=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number')
+          if [[ "$(gh pr view "$number" --repo "$REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" != "true" ]]; then
+            gh pr merge "$number" --repo "$REPOSITORY" --auto --squash
+          fi
