@@ -1,0 +1,96 @@
+name: 🧾 Prepare Release Workflow
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-release:
+    name: Prepare release 🧾
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Validate dispatch ref ✅
+        env:
+          DISPATCH_REF: ${{ github.ref_name }}
+        run: |
+          if [[ "$DISPATCH_REF" != "develop" && "$DISPATCH_REF" != "main" ]]; then
+            echo "::error::Dispatch this workflow from develop or main."
+            exit 1
+          fi
+
+      - name: Mint the Shepherd token 🐑
+        id: shepherd
+        uses: ./.github/actions/create-shepherd-token
+        with:
+          app-id: ${{ secrets.GOAT_IT_SHEPHERD_APP_ID }}
+          private-key: ${{ secrets.GOAT_IT_SHEPHERD_PRIVATE_KEY }}
+          repositories: goat-it-web-game
+          contents: write
+          pull-requests: write
+          issues: write
+
+      - name: Checkout GitHub repository 📡
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: develop
+          token: ${{ steps.shepherd.outputs.token }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Compute release changelog 🏷️
+        id: release
+        uses: ./.github/actions/compute-release-changelog
+        with:
+          semantic-release-token: ${{ steps.shepherd.outputs.token }}
+
+      - name: Prepare release commit 🧾
+        id: prepare-release-commit
+        if: steps.release.outputs.new-release-version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.new-release-version }}
+        run: |
+          branch="chore/release"
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git checkout -B "$branch"
+          before=$(git rev-parse HEAD)
+          scripts/prepare-release-commit.sh
+          after=$(git rev-parse HEAD)
+          if [[ "$before" == "$after" ]]; then
+            echo "prepared=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "prepared=true" >> "$GITHUB_OUTPUT"
+
+      - name: Push release commit 🚀
+        if: steps.prepare-release-commit.outputs.prepared == 'true'
+        env:
+          GH_TOKEN: ${{ steps.shepherd.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          branch="chore/release"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${branch}"
+
+      - name: Open or update release commit pull request 🔃
+        if: steps.prepare-release-commit.outputs.prepared == 'true'
+        env:
+          GH_TOKEN: ${{ steps.shepherd.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_VERSION: ${{ steps.release.outputs.new-release-version }}
+        run: |
+          branch="chore/release"
+          existing=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$REPOSITORY" --base develop --head "$branch" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --assignee "antoinezanardi" --label "🏷️ release"
+          else
+            gh pr edit "$existing" --repo "$REPOSITORY" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --add-assignee "antoinezanardi" --add-label "🏷️ release"
+          fi

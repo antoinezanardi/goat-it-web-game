@@ -295,7 +295,7 @@ Slash commands available in OpenCode sessions:
 - `docs/acceptance-testing.md` – Full acceptance testing guide (Cucumber, Playwright, patterns, examples).
 - `docs/security.md` – Security hardening reference: security headers, CSP nonce, rate limiting, body guard, upstream fetch pipeline and error contract.
 - `docs/pwa.md` – PWA behavior: manifest/update strategy, Workbox precache, offline fallback, connectivity indicator, and API caching limits.
-- `docs/operations.md` – Operations reference: health/readiness endpoints, container health check, graceful shutdown, and post-deploy verification.
+- `docs/operations.md` – Operations reference: health/readiness endpoints, container health check, graceful shutdown, broker deployment, deployment visibility and post-deploy verification.
 - `docs/audits/` – Gitignored GOAT audit reports (`GOAT-AUDIT-<date>.md`) and run directories.
 - `docs/architecture.md` – Canonical architecture, file placement, naming, and dependency boundaries.
 
