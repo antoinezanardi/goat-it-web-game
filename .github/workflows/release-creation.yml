@@ -41,8 +41,6 @@ jobs:
     timeout-minutes: 10
     needs:
       - install
-    env:
-      GITHUB_TOKEN: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
     steps:
       - name: Checkout GitHub repository 📡
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -50,11 +48,24 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Mint the Shepherd token 🐑
+        id: shepherd
+        uses: ./.github/actions/create-shepherd-token
+        with:
+          app-id: ${{ secrets.GOAT_IT_SHEPHERD_APP_ID }}
+          private-key: ${{ secrets.GOAT_IT_SHEPHERD_PRIVATE_KEY }}
+          repositories: goat-it-web-game
+          contents: write
+          pull-requests: write
+          issues: write
+
       - name: Install project 📦
         uses: ./.github/actions/install-project
 
       - name: Release 🏷️
         id: release
+        env:
+          GITHUB_TOKEN: ${{ steps.shepherd.outputs.token }}
         run: pnpm exec semantic-release --extends ./configs/semantic-release/release.config.mjs
 
     outputs:
@@ -72,19 +83,36 @@ jobs:
       - name: Checkout GitHub repository 📡
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          token: ${{ secrets.SEMANTIC_RELEASE_TOKEN }}
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Sync main into develop 🔄
+      - name: Mint the Shepherd token 🐑
+        id: shepherd
+        uses: ./.github/actions/create-shepherd-token
+        with:
+          app-id: ${{ secrets.GOAT_IT_SHEPHERD_APP_ID }}
+          private-key: ${{ secrets.GOAT_IT_SHEPHERD_PRIVATE_KEY }}
+          repositories: goat-it-web-game
+          contents: write
+          pull-requests: write
+          issues: write
+
+      - name: Merge main into develop through a pull request 🔄
         env:
+          GH_TOKEN: ${{ steps.shepherd.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
           RELEASE_VERSION: ${{ needs.release.outputs.new-release-version }}
         run: |
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-          git fetch --all
-          git checkout develop
-          git merge origin/main --no-ff -m "chore: sync release v${RELEASE_VERSION} from main"
-          git push origin develop
+          branch="chore/sync-release-v${RELEASE_VERSION}"
+          git fetch origin main
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git" "refs/remotes/origin/main:refs/heads/${branch}"
+          existing=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$REPOSITORY" --base develop --head "$branch" --title "chore: sync release v${RELEASE_VERSION} from main" --body "Automated post-release merge of main into develop so the next release pull request stays up to date and the release tag stays reachable from develop." --label "🏷️ release"
+          fi
+          number=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number')
+          gh pr edit "$number" --repo "$REPOSITORY" --add-label "🏷️ release"
+          gh pr merge "$number" --repo "$REPOSITORY" --squash --auto
 
   unit-tests:
     name: Unit Tests 🧪
