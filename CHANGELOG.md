@@ -1,5 +1,46 @@
 # 🐐👑 Goat It Web Game Versioning Changelog
 
+## [1.12.0](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.11.1...v1.12.0) (2026-12-09)
+
+### 🚀 Features
+
+* **deploy:** record deployments and production incidents ([#725](https://github.com/antoinezanardi/goat-it-web-game/issues/725)) ([b5a5bc0](https://github.com/antoinezanardi/goat-it-web-game/commit/b5a5bc0090082920e952904edfc29edf144925b3)), references [#1618](https://github.com/antoinezanardi/goat-it-web-game/issues/1618) [#48](https://github.com/antoinezanardi/goat-it-web-game/issues/48) [#1617](https://github.com/antoinezanardi/goat-it-web-game/issues/1617)
+
+### 🐛 Bug Fixes
+
+* **acceptance-tests:** cut service worker network during the PWA offline window ([#720](https://github.com/antoinezanardi/goat-it-web-game/issues/720)) ([00c7ae9](https://github.com/antoinezanardi/goat-it-web-game/commit/00c7ae9565fee1ec85949ec3ce704252bd084c0e)), closes [#718](https://github.com/antoinezanardi/goat-it-web-game/issues/718)
+
+### 🔁 CI
+
+* **release:** add prepare-release workflow ([#732](https://github.com/antoinezanardi/goat-it-web-game/issues/732)) ([912de94](https://github.com/antoinezanardi/goat-it-web-game/commit/912de944067a7401690c6d031e5c7eb9d2351670))
+
+### 🧹 Chore
+
+* sync release v1.11.1 from main ([8662900](https://github.com/antoinezanardi/goat-it-web-game/commit/86629004e35a12a8e9bc0b1186eada4beed7d458))
+
+### 📦 Upgraded Dependencies
+
+| Package | Version |
+| --- | :---: |
+| `actions/setup-node digest` | `8fccf15` |
+| `@iconify-json/lucide` | `^1.2.164` |
+| `@nuxtjs/i18n` | `^10.8.0` |
+| `@nuxtjs/sitemap` | `^9.3.0` |
+| `lint-staged` | `^17.7.0` |
+| `mongodb` | `^7.10.0` |
+| `nuxt-schema-org` | `^7.1.3` |
+| `pnpm` | `v12.27.0` |
+| `radashi` | `^13.1.2` |
+| `unhead` | `^3.5.5` |
+| `vite` | `^8.4.1` |
+| `vue-eslint-parser` | `^10.5.1` |
+| `node.js` | `v26.14.0` |
+| `oxlint monorepo` | `^1.96.0` |
+| `playwright monorepo` | `^1.65.2` |
+| `raven-actions/actionlint action` | `v2.3.0` |
+| `sentry-javascript monorepo` | `^11.23.0` |
+| `vue-language-tools monorepo` | `^3.4.0` |
+
 ## [1.11.1](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.11.0...v1.11.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
