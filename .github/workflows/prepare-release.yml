@@ -27,6 +27,13 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout GitHub repository 📡
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: develop
+          persist-credentials: false
+          fetch-depth: 0
+
       - name: Mint the Shepherd token 🐑
         id: shepherd
         uses: ./.github/actions/create-shepherd-token
@@ -93,4 +100,8 @@ jobs:
             gh pr create --repo "$REPOSITORY" --base develop --head "$branch" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --assignee "antoinezanardi" --label "🏷️ release"
           else
             gh pr edit "$existing" --repo "$REPOSITORY" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --add-assignee "antoinezanardi" --add-label "🏷️ release"
+          fi
+          number=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number')
+          if [[ "$(gh pr view "$number" --repo "$REPOSITORY" --json autoMergeRequest --jq '.autoMergeRequest != null')" != "true" ]]; then
+            gh pr merge "$number" --repo "$REPOSITORY" --auto --squash
           fi

@@ -1,5 +1,21 @@
 # 🐐👑 Goat It Web Game Versioning Changelog
 
+## [1.12.1](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.12.0...v1.12.1) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **release:** checkout before minting the prepare-release token ([#739](https://github.com/antoinezanardi/goat-it-web-game/issues/739)) ([3214937](https://github.com/antoinezanardi/goat-it-web-game/commit/32149379fe03622fa94b424af3ed0ffbd54000bb))
+* **release:** verify the prepared version before publishing ([#738](https://github.com/antoinezanardi/goat-it-web-game/issues/738)) ([543e67c](https://github.com/antoinezanardi/goat-it-web-game/commit/543e67c1d07cafa92fd5f23a236a6034e885451f))
+
+### 🔁 CI
+
+* **deploy:** use the Shepherd broker token ([#737](https://github.com/antoinezanardi/goat-it-web-game/issues/737)) ([2bc3297](https://github.com/antoinezanardi/goat-it-web-game/commit/2bc3297017f73550a735f8fe4e4eeaac7589f33b)), references [#722](https://github.com/antoinezanardi/goat-it-web-game/issues/722)
+* **release:** use the Shepherd token and PR-based sync ([#736](https://github.com/antoinezanardi/goat-it-web-game/issues/736)) ([adc0426](https://github.com/antoinezanardi/goat-it-web-game/commit/adc04261db4e5a98e9010ea92e8eb7c278435b80)), references [#721](https://github.com/antoinezanardi/goat-it-web-game/issues/721)
+
+### 🧹 Chore
+
+* sync release v1.12.0 from main ([3387f61](https://github.com/antoinezanardi/goat-it-web-game/commit/3387f617bbaafa4c05a87c85540aaad3e2ee865e))
+
 ## [1.12.0](https://github.com/antoinezanardi/goat-it-web-game/compare/v1.11.1...v1.12.0) (2026-12-09)
 
 ### 🚀 Features
