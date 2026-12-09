@@ -27,6 +27,13 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout GitHub repository 📡
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: develop
+          persist-credentials: false
+          fetch-depth: 0
+
       - name: Mint the Shepherd token 🐑
         id: shepherd
         uses: ./.github/actions/create-shepherd-token
