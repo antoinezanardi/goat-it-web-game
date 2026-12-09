@@ -49,12 +49,28 @@ The deploy job runs `scripts/dispatch-service-deploy.sh`. The helper dispatches 
 
 - it fails before dispatching when `GH_TOKEN` is empty, so a missing token is a configuration error and never a silent skip;
 - every value reaches the script through `env:`; no workflow expression is interpolated into a shell body;
-- the correlation ID is `<repository>-<run_id>-<run_attempt>`, which the broker appends to its run title; the helper retries the lookup 36 times, 5 seconds apart, then runs `gh run watch <run> --exit-status`, so a failed broker run fails this repository's deploy job;
-- the deploy job timeout is 20 minutes so it can outlast the broker run; the public health check below still runs after it.
+- the correlation ID is `<repository>-<run_id>-<run_attempt>`, which the broker appends to its run title; the helper retries the lookup 36 times, 5 seconds apart, writes the found run as the `broker_run_id` / `broker_run_url` step outputs, then runs `gh run watch <run> --exit-status`, so a failed broker run fails this repository's deploy job;
+- the deploy job timeout is 30 minutes so it can outlast the broker run and its 600-second deploy-lock wait; the public health check below still runs after it.
 
 If the broker run cannot be found, the dispatch was still accepted and the deployment outcome is unknown; inspect the broker run before retrying or rolling back.
 
-`INFRA_DEPLOY_TOKEN` is the only deployment credential this repository uses. It is a repository secret containing a fine-grained personal access token with **Actions: read and write** on `antoinezanardi/goat-it-infra`; the deploy job passes it to the helper as `GH_TOKEN`. The broker records each deployment in the infra repository's run history and in `/home/debian/goat-it-state/deploy-history.log` on the VPS.
+`INFRA_DEPLOY_TOKEN` is the only credential that dispatches the broker. It is a repository secret containing a fine-grained personal access token with **Actions: read and write** on `antoinezanardi/goat-it-infra`; the deploy job passes it to the helper as `GH_TOKEN` and also uses it to download the broker's `deploy-summary` artifact. The broker records each deployment in the infra repository's run history and in `/home/debian/goat-it-state/deploy-history.log` on the VPS. It remains in place until the Phase 3 migration.
+
+`GOAT_IT_SHEPHERD_APP_ID` and `GOAT_IT_SHEPHERD_PRIVATE_KEY` are the `goat-it-shepherd` GitHub App credentials used for deployment visibility only. The deploy job mints a one-hour installation token from them, scoped to `goat-it-web-game` with `contents: read`, `deployments: write`, `pull-requests: write` and `issues: write`; the token cannot dispatch the broker, is minted with `continue-on-error: true`, is bound to the reporting steps and is revoked at job end. The release flow is unchanged: `SEMANTIC_RELEASE_TOKEN` still drives semantic-release, the release pull request and the `main` to `develop` sync.
+
+### Deployment visibility
+
+Both deploy workflows mirror the broker outcome into GitHub Deployment records through the composite `report-deployment` action and `scripts/report-deployment.sh`. Visibility is **best effort**: every reporting step runs with `continue-on-error: true`, the job outcome is decided by the broker run and the public health check, and a failed visibility call only adds a `::warning::` annotation.
+
+- **Environment names.** `Live Staging` (preproduction) and `Live Production` (production) are GitHub Deployment record environments with no protection rules. They are distinct from the Actions environments used by the image build, and no job declares them.
+- **Environment URL.** The record links the public site from `PREPRODUCTION_SITE_URL` and `PRODUCTION_SITE_URL`, the same variables the health check uses.
+- **Summary download.** The job downloads the broker's `deploy-summary` artifact with `INFRA_DEPLOY_TOKEN` after the health check, including when the broker or health step failed, and passes it to the finish step. When the artifact is missing, the result falls back to the broker and health step outcomes while the deployed tag, digest, health and audit line stay `unknown`.
+- **Deployment records.** The start step creates the deployment, then `queued` and `in_progress` statuses. The finish step creates the final `success` (broker summary success and health check passed) or `failure` status with the digest and broker readiness result from the summary, and the deployment `log_url` points at the broker run.
+- **Release comment (production).** The finish step finds the merged pull request titled exactly `Release v<tag>` on `main` and creates or updates the single comment carrying the `<!-- goat-it-shepherd:deployment -->` marker with the requested and deployed tag, digest, health, migrations, result, broker run link, last audit line and incident link. When no release pull request is found, it logs a warning and skips the comment.
+- **Production incident.** On a production failure, the finish step opens or updates the single open issue whose body carries the `<!-- goat-it-shepherd:incident service=web-game environment=production -->` marker, titled `Production deploy incident — web-game`, with the failed and recovered tag and digest, health, broker run, audit line, release pull request link and timestamp. It applies the `incident` label when that label exists and creates the issue without a label otherwise. It never creates or labels issues beyond that and never closes an incident: close it manually once the incident is resolved.
+- **Staging is silent.** Preproduction deploys never comment on a pull request and never open an incident.
+
+The `Docker Image Production` Actions environment displays the Docker Hub page of the release tag, computed from `vars.DOCKER_REGISTRY_IMAGE` and the release tag (`https://hub.docker.com/repository/docker/<registry-image>/tags/<release-tag>/`); it no longer uses the static `DOCKER_HUB_PRODUCTION_IMAGE_URL`, which targets `latest`. `Docker Image Staging` keeps `DOCKER_HUB_STAGING_IMAGE_URL`. The public site URL belongs to the `Live Staging` / `Live Production` deployment records instead.
 
 ### Legacy SSH deployment (retired)
 
@@ -83,6 +99,8 @@ The staging and production workflows run the `health-check` composite action as 
 - 5 attempts, 5 seconds apart, with a 3-second request timeout each;
 - only HTTP `200` passes; every other status, timeout, or connection error keeps retrying;
 - after the last failed attempt the step exits non-zero and fails the deployment job.
+
+Its outcome is also the health result passed to the deployment record, so a failed probe closes the `Live Staging` / `Live Production` deployment as `failure` even when the broker itself succeeded. A skipped probe (the broker step failed or the job was cancelled) does not count as a health success.
 
 The gate proves the deployed web server answers. It does not prove that the Goat It API is ready, does not verify a build SHA, and does not roll back. It uses the existing `PREPRODUCTION_SITE_URL` and `PRODUCTION_SITE_URL` repository variables.
 
