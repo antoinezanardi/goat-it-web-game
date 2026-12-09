@@ -1,5 +1,5 @@
 name: Compute Release Changelog 🏷️
-description: Merges main into develop, computes the next release version and caches the generated changelog.
+description: Merges main into develop and computes the next release version and changelog.
 author: Antoine ZANARDI
 
 inputs:
@@ -34,14 +34,5 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.semantic-release-token }}
+        GITHUB_REF: refs/heads/develop
       run: pnpm run script:create-release-changelog
-
-    - name: Cache release changelog 🥡
-      if: hashFiles('CHANGELOG_SECTION.md') != ''
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      id: cache-release-changelog
-      with:
-        path: |
-          RELEASE.md
-          CHANGELOG_SECTION.md
-        key: ${{ runner.os }}-release-changelog-${{ github.run_id }}

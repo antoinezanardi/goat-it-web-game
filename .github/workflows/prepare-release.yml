@@ -11,53 +11,21 @@ permissions:
   contents: read
 
 jobs:
-  resolve-release-version:
-    name: Resolve release version 🏷️
+  prepare-release:
+    name: Prepare release 🧾
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      - name: Checkout GitHub repository 📡
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: develop
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Mint the Shepherd token 🐑
-        id: shepherd
-        uses: ./.github/actions/create-shepherd-token
-        with:
-          app-id: ${{ secrets.GOAT_IT_SHEPHERD_APP_ID }}
-          private-key: ${{ secrets.GOAT_IT_SHEPHERD_PRIVATE_KEY }}
-          repositories: goat-it-web-game
-          contents: write
-
-      - name: Compute release changelog 🏷️
-        id: release
-        uses: ./.github/actions/compute-release-changelog
-        with:
-          semantic-release-token: ${{ steps.shepherd.outputs.token }}
-
-    outputs:
-      new-release-version: ${{ steps.release.outputs.new-release-version }}
-
-  prepare-release-commit:
-    name: Prepare release commit 🧾
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    needs:
-      - resolve-release-version
-    if: needs.resolve-release-version.outputs.new-release-version != ''
-    steps:
-      - name: Checkout GitHub repository 📡
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: develop
-          persist-credentials: false
+      - name: Validate dispatch ref ✅
+        env:
+          DISPATCH_REF: ${{ github.ref_name }}
+        run: |
+          if [[ "$DISPATCH_REF" != "develop" && "$DISPATCH_REF" != "main" ]]; then
+            echo "::error::Dispatch this workflow from develop or main."
+            exit 1
+          fi
 
       - name: Mint the Shepherd token 🐑
         id: shepherd
@@ -70,7 +38,7 @@ jobs:
           pull-requests: write
           issues: write
 
-      - name: Checkout develop with the Shepherd token 📡
+      - name: Checkout GitHub repository 📡
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: develop
@@ -78,29 +46,26 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Install project 📦
-        uses: ./.github/actions/install-project
-
-      - name: Restore release changelog from cache 🥡
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        id: cache-release-changelog
+      - name: Compute release changelog 🏷️
+        id: release
+        uses: ./.github/actions/compute-release-changelog
         with:
-          path: |
-            RELEASE.md
-            CHANGELOG_SECTION.md
-          key: ${{ runner.os }}-release-changelog-${{ github.run_id }}
+          semantic-release-token: ${{ steps.shepherd.outputs.token }}
 
       - name: Prepare release commit 🧾
         id: prepare-release-commit
+        if: steps.release.outputs.new-release-version != ''
         env:
-          RELEASE_VERSION: ${{ needs.resolve-release-version.outputs.new-release-version }}
+          RELEASE_VERSION: ${{ steps.release.outputs.new-release-version }}
         run: |
           branch="chore/release"
           git config user.email "actions@github.com"
           git config user.name "GitHub Actions"
-          git checkout -B "$branch" origin/develop
+          git checkout -B "$branch"
+          before=$(git rev-parse HEAD)
           scripts/prepare-release-commit.sh
-          if [[ "$(git rev-list --count origin/develop..HEAD)" == "0" ]]; then
+          after=$(git rev-parse HEAD)
+          if [[ "$before" == "$after" ]]; then
             echo "prepared=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -120,12 +85,12 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.shepherd.outputs.token }}
           REPOSITORY: ${{ github.repository }}
-          RELEASE_VERSION: ${{ needs.resolve-release-version.outputs.new-release-version }}
+          RELEASE_VERSION: ${{ steps.release.outputs.new-release-version }}
         run: |
           branch="chore/release"
           existing=$(gh pr list --repo "$REPOSITORY" --base develop --head "$branch" --state open --json number --jq '.[0].number // empty')
           if [[ -z "$existing" ]]; then
-            gh pr create --repo "$REPOSITORY" --base develop --head "$branch" --title "chore(release): v${RELEASE_VERSION}" --body "$(cat RELEASE.md)" --assignee "antoinezanardi" --label "🏷️ release"
+            gh pr create --repo "$REPOSITORY" --base develop --head "$branch" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --assignee "antoinezanardi" --label "🏷️ release"
           else
-            gh pr edit "$existing" --repo "$REPOSITORY" --title "chore(release): v${RELEASE_VERSION}" --body "$(cat RELEASE.md)" --add-assignee "antoinezanardi" --add-label "🏷️ release"
+            gh pr edit "$existing" --repo "$REPOSITORY" --title "chore(release): v${RELEASE_VERSION}" --body-file RELEASE.md --add-assignee "antoinezanardi" --add-label "🏷️ release"
           fi
