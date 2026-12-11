@@ -207,8 +207,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@goat-it/schemas':
-        specifier: ^0.0.29
-        version: 0.0.29(@faker-js/faker@10.6.0)(zod@4.6.7)
+        specifier: ^0.1.0
+        version: 0.1.0(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@iconify-json/lucide':
         specifier: ^1.2.165
         version: 1.2.165
@@ -1070,11 +1070,15 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@goat-it/schemas@0.0.29':
-    resolution: {integrity: sha512-Ms/Ob72Aq+jwKq+gVFyn9yitWWr+sjryQa86GdP0P5459gXGCoVCDG2ey7ZmXZBW9y66951yQH1HyDZPb3DIPA==}
+  '@goat-it/schemas@0.1.0':
+    resolution: {integrity: sha512-kRAX0GUT8b6gLCEG3+yWGKj4liIb/m0Adx1fyRpkzjvvuoU24GZqGB/FFygod7dPY0/pZeoofkOlKAFpSDL1ag==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24.0.0}
     peerDependencies:
-      '@faker-js/faker': '>=10.6.0'
+      '@faker-js/faker': ^10.6.0
       zod: ^4.6.7
+    peerDependenciesMeta:
+      '@faker-js/faker':
+        optional: true
 
   '@html-validate/stylish@6.0.0':
     resolution: {integrity: sha512-d1/lI3qIXhGVJF3+MmKEBn1dRX6U4Z+BDaOdDI3E6SXcO+OQ7hC/3mSo6BIjwQlcuV6NdDOKm6QCrzIQL1EezQ==}
@@ -6806,6 +6810,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -10437,11 +10442,11 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.46(typescript@6.0.3)
 
-  '@goat-it/schemas@0.0.29(@faker-js/faker@10.6.0)(zod@4.6.7)':
+  '@goat-it/schemas@0.1.0(@faker-js/faker@10.6.0)(zod@4.6.7)':
     dependencies:
-      '@faker-js/faker': 10.6.0
-      type-fest: 6.0.3
       zod: 4.6.7
+    optionalDependencies:
+      '@faker-js/faker': 10.6.0
 
   '@html-validate/stylish@6.0.0': {}
 
