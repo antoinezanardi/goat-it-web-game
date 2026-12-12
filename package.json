@@ -97,7 +97,7 @@
     "@iconify-json/lucide": "^1.2.165",
     "@nuxt/content": "^3.17.0",
     "@nuxt/eslint": "^1.17.0",
-    "@nuxt/hints": "^1.1.6",
+    "@nuxt/hints": "^1.1.7",
     "@nuxt/test-utils": "^4.4.0",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.8.0",
