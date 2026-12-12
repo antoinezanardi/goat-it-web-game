@@ -26,7 +26,7 @@
   "license": "MIT",
   "author": "Antoine ZANARDI",
   "engines": {
-    "node": ">=26.14.0"
+    "node": ">=26.15.0"
   },
   "os": [
     "darwin",
@@ -36,7 +36,7 @@
     "x64",
     "arm64"
   ],
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.28.0",
   "imports": {
     "#acceptance/*": "./tests/acceptance/*",
     "#shared/*": "./shared/*"
@@ -93,11 +93,11 @@
     "@cucumber/cucumber": "^13.3.0",
     "@eslint/config-inspector": "^3.5.0",
     "@faker-js/faker": "^10.6.0",
-    "@goat-it/schemas": "^0.0.29",
-    "@iconify-json/lucide": "^1.2.164",
+    "@goat-it/schemas": "^0.1.0",
+    "@iconify-json/lucide": "^1.2.165",
     "@nuxt/content": "^3.17.0",
     "@nuxt/eslint": "^1.17.0",
-    "@nuxt/hints": "^1.1.6",
+    "@nuxt/hints": "^1.1.7",
     "@nuxt/test-utils": "^4.4.0",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.8.0",
@@ -125,7 +125,7 @@
     "commitlint": "^21.3.0",
     "cross-env": "^10.1.0",
     "eslint": "^10.16.0",
-    "eslint-plugin-oxlint": "^1.96.0",
+    "eslint-plugin-oxlint": "^1.97.0",
     "eslint-plugin-unicorn": "^80.0.0",
     "gsap": "^3.15.1",
     "happy-dom": "^21.0.4",
@@ -139,14 +139,14 @@
     "nuxt-site-config": "^5.1.1",
     "nuxtseo-devtools-host": "^1.0.3",
     "nuxtseo-layer-devtools": "^6.0.2",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "pinia": "^4.1.0",
     "playwright": "^1.65.2",
     "playwright-core": "^1.65.2",
     "radashi": "^13.1.2",
     "rimraf": "^6.1.4",
-    "semantic-release": "^26.0.1",
+    "semantic-release": "^26.0.2",
     "semantic-release-export-data": "^1.2.0",
     "size-limit": "14.3.0",
     "tailwindcss": "^4.3.5",
@@ -154,9 +154,9 @@
     "typescript": "^6.0.3",
     "validate-branch-name": "^1.3.2",
     "vitest": "^5.1.2",
-    "vue-component-type-helpers": "^3.4.0",
+    "vue-component-type-helpers": "^3.4.1",
     "vue-eslint-parser": "^10.5.1",
-    "vue-tsc": "^3.4.0",
+    "vue-tsc": "^3.4.1",
     "zod": "^4.6.7"
   }
 }
