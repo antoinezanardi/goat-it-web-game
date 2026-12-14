@@ -29,7 +29,7 @@ services:
 
   mongodb-0:
     container_name: goat-it-api-sandbox-mongodb-0
-    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
+    image: mongo:9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     ports:
       - "127.0.0.1:27117:27017"
     volumes:
@@ -68,7 +68,7 @@ services:
 
   mongodb-1:
     container_name: goat-it-api-sandbox-mongodb-1
-    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
+    image: mongo:9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     ports:
       - "127.0.0.1:27118:27017"
     volumes:
@@ -107,7 +107,7 @@ services:
 
   mongodb-2:
     container_name: goat-it-api-sandbox-mongodb-2
-    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
+    image: mongo:9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     ports:
       - "127.0.0.1:27119:27017"
     volumes:
@@ -146,7 +146,7 @@ services:
 
   mongodb-3:
     container_name: goat-it-api-sandbox-mongodb-3
-    image: mongo:9@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
+    image: mongo:9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     ports:
       - "127.0.0.1:27120:27017"
     volumes:
