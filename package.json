@@ -138,7 +138,7 @@
     "nuxt-seo-utils": "^9.2.0",
     "nuxt-site-config": "^5.2.0",
     "nuxtseo-devtools-host": "^1.0.3",
-    "nuxtseo-layer-devtools": "^6.0.2",
+    "nuxtseo-layer-devtools": "^6.0.3",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "pinia": "^4.1.0",
