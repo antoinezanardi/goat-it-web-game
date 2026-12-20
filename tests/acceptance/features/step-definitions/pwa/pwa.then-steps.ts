@@ -8,6 +8,8 @@ import {
   expectServiceWorkerPrecachesOfflineFallback,
   expectSlimServiceWorkerPrecache,
   expectStaticOfflineFallback,
+  expectWebManifestCarriesStagingIdentity,
+  expectWebManifestIconsAreServedAsPng,
   expectWebManifestIsLocalizedToDefaultLocale,
 } from "#acceptance/features/step-definitions/pwa/helpers/pwa.then-steps.helpers.ts";
 import {
@@ -31,6 +33,20 @@ Then(
 );
 
 Then(
+  /^the web manifest should carry the staging identity$/u,
+  async function(this: GoatItWorld): Promise<void> {
+    await expectWebManifestCarriesStagingIdentity(this.page);
+  },
+);
+
+Then(
+  /^the web manifest icons should be served as PNG images$/u,
+  async function(this: GoatItWorld): Promise<void> {
+    await expectWebManifestIconsAreServedAsPng(this.page);
+  },
+);
+
+Then(
   /^the viewport meta tag should allow full-screen safe areas$/u,
   async function(this: GoatItWorld): Promise<void> {
     await expectHeadMetaContent(this.page, "viewport", /viewport-fit=cover/u);
@@ -45,9 +61,9 @@ Then(
 );
 
 Then(
-  /^the apple touch icon link should be present in the document head$/u,
-  async function(this: GoatItWorld): Promise<void> {
-    await expectHeadLinkHref(this.page, "apple-touch-icon", "/pwa/apple-touch-icon.png");
+  /^the apple touch icon link should point to "(?<href>[^"]*)"$/u,
+  async function(this: GoatItWorld, href: string): Promise<void> {
+    await expectHeadLinkHref(this.page, "apple-touch-icon", href);
   },
 );
 

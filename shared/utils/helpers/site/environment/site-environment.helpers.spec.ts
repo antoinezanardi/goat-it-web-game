@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveSiteEnvironment } from "#shared/utils/helpers/site/site-environment.helpers.ts";
+import { resolveSiteEnvironment } from "#shared/utils/helpers/site/environment/site-environment.helpers.ts";
 
 describe(resolveSiteEnvironment, () => {
   it("should return the trimmed configured site environment when provided.", () => {

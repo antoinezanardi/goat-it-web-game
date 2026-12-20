@@ -7,7 +7,8 @@ import { resolveDefaultLocale } from "#shared/utils/helpers/locale/locale.helper
 import { buildPwaManifest } from "#shared/utils/helpers/pwa/manifest/build-pwa-manifest.helpers.ts";
 import { loadPwaManifestTranslations } from "#shared/utils/helpers/pwa/manifest/load-pwa-manifest-translations.helpers.ts";
 import { resolveSentryEnvironment } from "#shared/utils/helpers/sentry/environment/sentry-environment.helpers.ts";
-import { resolveSiteEnvironment } from "#shared/utils/helpers/site/site-environment.helpers.ts";
+import { resolveSiteBranding } from "#shared/utils/helpers/site/branding/site-branding.helpers.ts";
+import { resolveSiteEnvironment } from "#shared/utils/helpers/site/environment/site-environment.helpers.ts";
 
 const defaultLocale = resolveDefaultLocale(process.env.NUXT_PUBLIC_DEFAULT_LOCALE, DEFAULT_LOCALE_FALLBACK);
 const localesDirectory = path.resolve(process.cwd(), "app/i18n/locales");
@@ -16,11 +17,13 @@ function readLocaleJson(fileName: string): unknown {
   return JSON.parse(readFileSync(path.resolve(localesDirectory, defaultLocale, fileName), "utf8"));
 }
 
+const siteEnvironment = resolveSiteEnvironment(process.env);
+const siteBranding = resolveSiteBranding(siteEnvironment);
 const pwaManifest = buildPwaManifest({
   locale: defaultLocale,
   translations: loadPwaManifestTranslations(readLocaleJson),
+  branding: siteBranding,
 });
-const siteEnvironment = resolveSiteEnvironment(process.env);
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -118,6 +121,7 @@ export default defineNuxtConfig({
     },
     public: {
       defaultLocale,
+      siteBranding,
       sentry: {
         dsn: "",
         environment: resolveSentryEnvironment(siteEnvironment),
@@ -344,7 +348,7 @@ export default defineNuxtConfig({
       sameAs: [SITE_GITHUB_URL],
       logo: {
         "@type": "ImageObject",
-        "url": "/pwa/pwa-512x512.png",
+        "url": siteBranding.icon512Path,
         "width": 512,
         "height": 512,
       },
@@ -354,7 +358,7 @@ export default defineNuxtConfig({
     sourcemaps: { disable: true },
     telemetry: false,
   },
-  seo: { validateAppHead: true },
+  seo: { validateAppHead: true, metaDataFiles: false },
   sitemap: {
     enabled: siteEnvironment === "production",
     zeroRuntime: true,

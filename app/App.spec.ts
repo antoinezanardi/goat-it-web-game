@@ -9,6 +9,8 @@ import { mockStore } from "~~/tests/unit/utils/mocks/stores/store.mock";
 import { useGoatItApiErrorToastMock } from "~~/tests/unit/setup/nuxt/composables/use-goat-it-api-error-toast.nuxt.unit-setup";
 import { getRouteRulesMock } from "~~/tests/unit/setup/nuxt/use-route-rules.nuxt.unit-setup";
 
+import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-branding.types";
+import { PRODUCTION_SITE_BRANDING, STAGING_SITE_BRANDING } from "#shared/utils/helpers/site/branding/site-branding.constants";
 import App from "@/App.vue";
 import { useQuestionThemesStore } from "@/stores/domain/question-theme/question-themes.store";
 import { APP_TOAST_CONFIG, APP_TOOLTIP_CONFIG } from "@/app.constants";
@@ -21,6 +23,7 @@ describe("App Component", () => {
   }
 
   beforeEach(async() => {
+    useRuntimeConfig().public.siteBranding = PRODUCTION_SITE_BRANDING;
     getRouteRulesMock.instance.mockReturnValue({});
     wrapper = await mountAppComponent({ global: { plugins: [createTestingPinia()] } });
     mockStore(useQuestionThemesStore).fetchAndStoreQuestionThemes.mockResolvedValue({ ok: true, value: [] });
@@ -57,62 +60,96 @@ describe("App Component", () => {
     });
   });
 
-  describe("useHead", () => {
+  describe.each([
+    { name: "production", branding: PRODUCTION_SITE_BRANDING },
+    { name: "staging", branding: STAGING_SITE_BRANDING },
+  ])("with the $name branding", ({ branding }) => {
     type AppHeadConfig = {
       link: Record<string, unknown>[];
       meta: Record<string, unknown>[];
+    };
+
+    type AppSeoMetaConfig = Record<string, unknown> & { ogImageAlt: () => string; twitterImageAlt: () => string };
+
+    type AppSchemaOrgNode = {
+      description?: () => string;
+      inLanguage?: () => string;
+      name?: string;
+      primaryImageOfPage?: { "@type": string; "height": number; "url": string; "width": number };
+      slogan?: () => string;
     };
 
     function getAppHeadConfig(): AppHeadConfig | undefined {
       return vi.mocked(useHead).mock.calls[0]?.[0] as AppHeadConfig | undefined;
     }
 
+    function getAppSeoMetaConfig(): AppSeoMetaConfig {
+      return vi.mocked(useSeoMeta).mock.calls[0]?.[0] as AppSeoMetaConfig;
+    }
+
+    function getAppSchemaOrgNodes(): AppSchemaOrgNode[] {
+      return (vi.mocked(useSchemaOrg).mock.calls[0]?.[0] ?? []) as AppSchemaOrgNode[];
+    }
+
+    beforeEach(async() => {
+      useRuntimeConfig().public.siteBranding = branding;
+      vi.mocked(useHead).mockClear();
+      vi.mocked(useSeoMeta).mockClear();
+      vi.mocked(useSchemaOrg).mockClear();
+      wrapper = await mountAppComponent({ global: { plugins: [createTestingPinia()] } });
+    });
+
     it.each<{ selector: "link" | "meta"; index: number; entry: Record<string, unknown> }>([
       { selector: "link", index: 0, entry: { rel: "manifest", href: "/manifest.webmanifest" } },
-      { selector: "link", index: 1, entry: { rel: "apple-touch-icon", href: "/pwa/apple-touch-icon.png" } },
-      { selector: "link", index: 2, entry: { rel: "preload", href: "/fonts/Geist/geist-latin.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" } },
-      { selector: "meta", index: 0, entry: { name: "theme-color", content: "#09090b" } },
+      { selector: "link", index: 3, entry: { rel: "preload", href: "/fonts/Geist/geist-latin.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" } },
       { selector: "meta", index: 1, entry: { name: "mobile-web-app-capable", content: "yes" } },
       { selector: "meta", index: 2, entry: { name: "apple-mobile-web-app-capable", content: "yes" } },
       { selector: "meta", index: 3, entry: { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" } },
-      { selector: "meta", index: 4, entry: { name: "apple-mobile-web-app-title", content: "Goat It" } },
-    ])("should call useHead with the correct $selector entry at index $index when mounted.", ({ selector, index, entry }) => {
+    ])("should call useHead with the static $selector entry at index $index when mounted.", ({ selector, index, entry }) => {
       expect(getAppHeadConfig()?.[selector][index]).toStrictEqual(entry);
     });
-  });
 
-  describe("useSeoMeta", () => {
-    type AppSeoMetaConfig = {
-      meta: { name?: string; property?: string; content: () => string }[];
-    };
+    it.each<{ selector: "link" | "meta"; index: number; fixed: Record<string, unknown>; valueAttribute: string; brandingKey: keyof SiteBranding }>([
+      { selector: "link", index: 1, fixed: { rel: "icon", type: "image/x-icon", sizes: "48x48 32x32" }, valueAttribute: "href", brandingKey: "faviconPath" },
+      { selector: "link", index: 2, fixed: { rel: "apple-touch-icon" }, valueAttribute: "href", brandingKey: "appleTouchIconPath" },
+      { selector: "meta", index: 0, fixed: { name: "theme-color" }, valueAttribute: "content", brandingKey: "themeColor" },
+      { selector: "meta", index: 4, fixed: { name: "apple-mobile-web-app-title" }, valueAttribute: "content", brandingKey: "shortName" },
+      { selector: "meta", index: 5, fixed: { property: "og:image:type" }, valueAttribute: "content", brandingKey: "ogImageType" },
+    ])("should call useHead with the branded $selector entry at index $index when mounted.", ({ selector, index, fixed, valueAttribute, brandingKey }) => {
+      expect(getAppHeadConfig()?.[selector][index]).toStrictEqual({ ...fixed, [valueAttribute]: branding[brandingKey] });
+    });
 
-    function getAppSeoMetaConfig(): AppSeoMetaConfig | undefined {
-      return vi.mocked(useHead).mock.calls[1]?.[0] as AppSeoMetaConfig | undefined;
-    }
+    it.each<{ key: "ogImageAlt" | "twitterImageAlt" }>([
+      { key: "ogImageAlt" },
+      { key: "twitterImageAlt" },
+    ])("should set the $key social image alt with the localized alt when mounted.", ({ key }) => {
+      expect(getAppSeoMetaConfig()[key]()).toBe("seo.imageAlt");
+    });
 
-    it.each<{ attribute: "name" | "property"; key: string }>([
-      { attribute: "property", key: "og:image:alt" },
-      { attribute: "name", key: "twitter:image:alt" },
-    ])("should set the $key social image alt meta tag with the localized alt when mounted.", ({ attribute, key }) => {
-      const metaEntry = getAppSeoMetaConfig()?.meta.find(entry => entry[attribute] === key);
+    it.each<{ key: string; brandingKey: keyof SiteBranding }>([
+      { key: "ogImage", brandingKey: "ogImagePath" },
+      { key: "ogImageWidth", brandingKey: "ogImageWidth" },
+      { key: "ogImageHeight", brandingKey: "ogImageHeight" },
+      { key: "twitterImage", brandingKey: "ogImagePath" },
+    ])("should set the $key social image field from the branding when mounted.", ({ key, brandingKey }) => {
+      expect(getAppSeoMetaConfig()[key]).toBe(branding[brandingKey]);
+    });
 
-      expect(metaEntry?.content()).toBe("seo.imageAlt");
+    it("should define the WebPage with the branding social image when mounted.", () => {
+      expect(getAppSchemaOrgNodes()[2]?.primaryImageOfPage).toStrictEqual({
+        "@type": "ImageObject",
+        "height": branding.ogImageHeight,
+        "url": branding.ogImagePath,
+        "width": branding.ogImageWidth,
+      });
     });
   });
 
   describe("useSchemaOrg", () => {
-    type AppSchemaOrgImageObject = {
-      "@type": string;
-      "height": number;
-      "url": string;
-      "width": number;
-    };
-
     type AppSchemaOrgNode = {
       description?: () => string;
       inLanguage?: () => string;
       name?: string;
-      primaryImageOfPage?: AppSchemaOrgImageObject;
       slogan?: () => string;
     };
 
@@ -142,15 +179,6 @@ describe("App Component", () => {
 
     it("should define the WebPage with the current locale when mounted.", () => {
       expect(getAppSchemaOrgNodes()[2]?.inLanguage?.()).toBe("en");
-    });
-
-    it("should define the WebPage with the social image when mounted.", () => {
-      expect(getAppSchemaOrgNodes()[2]?.primaryImageOfPage).toStrictEqual({
-        "@type": "ImageObject",
-        "height": 600,
-        "url": "/og-image.png",
-        "width": 1200,
-      });
     });
   });
 
