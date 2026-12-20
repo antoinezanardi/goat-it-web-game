@@ -15,6 +15,25 @@ import App from "@/App.vue";
 import { useQuestionThemesStore } from "@/stores/domain/question-theme/question-themes.store";
 import { APP_TOAST_CONFIG, APP_TOOLTIP_CONFIG } from "@/app.constants";
 
+type AppHeadConfig = {
+  link: Record<string, unknown>[];
+  meta: Record<string, unknown>[];
+};
+
+type AppSeoMetaConfig = Record<string, unknown> & { ogImageAlt: () => string; twitterImageAlt: () => string };
+
+type AppSchemaOrgNode = {
+  description?: () => string;
+  inLanguage?: () => string;
+  name?: string;
+  primaryImageOfPage?: { "@type": string; "height": number; "url": string; "width": number };
+  slogan?: () => string;
+};
+
+function getAppSchemaOrgNodes(): AppSchemaOrgNode[] {
+  return (vi.mocked(useSchemaOrg).mock.calls[0]?.[0] ?? []) as AppSchemaOrgNode[];
+}
+
 describe("App Component", () => {
   let wrapper: VueWrapper;
 
@@ -64,31 +83,12 @@ describe("App Component", () => {
     { name: "production", branding: PRODUCTION_SITE_BRANDING },
     { name: "staging", branding: STAGING_SITE_BRANDING },
   ])("with the $name branding", ({ branding }) => {
-    type AppHeadConfig = {
-      link: Record<string, unknown>[];
-      meta: Record<string, unknown>[];
-    };
-
-    type AppSeoMetaConfig = Record<string, unknown> & { ogImageAlt: () => string; twitterImageAlt: () => string };
-
-    type AppSchemaOrgNode = {
-      description?: () => string;
-      inLanguage?: () => string;
-      name?: string;
-      primaryImageOfPage?: { "@type": string; "height": number; "url": string; "width": number };
-      slogan?: () => string;
-    };
-
     function getAppHeadConfig(): AppHeadConfig | undefined {
       return vi.mocked(useHead).mock.calls[0]?.[0] as AppHeadConfig | undefined;
     }
 
     function getAppSeoMetaConfig(): AppSeoMetaConfig {
       return vi.mocked(useSeoMeta).mock.calls[0]?.[0] as AppSeoMetaConfig;
-    }
-
-    function getAppSchemaOrgNodes(): AppSchemaOrgNode[] {
-      return (vi.mocked(useSchemaOrg).mock.calls[0]?.[0] ?? []) as AppSchemaOrgNode[];
     }
 
     beforeEach(async() => {
@@ -146,17 +146,6 @@ describe("App Component", () => {
   });
 
   describe("useSchemaOrg", () => {
-    type AppSchemaOrgNode = {
-      description?: () => string;
-      inLanguage?: () => string;
-      name?: string;
-      slogan?: () => string;
-    };
-
-    function getAppSchemaOrgNodes(): AppSchemaOrgNode[] {
-      return (vi.mocked(useSchemaOrg).mock.calls[0]?.[0] ?? []) as AppSchemaOrgNode[];
-    }
-
     it("should define the Organization identity with the site name when mounted.", () => {
       expect(getAppSchemaOrgNodes()[0]?.name).toBe("Goat It");
     });

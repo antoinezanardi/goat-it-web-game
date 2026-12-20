@@ -3,6 +3,7 @@ import { Then } from "@cucumber/cucumber";
 import { expect } from "@playwright/test";
 
 import { ACCEPTANCE_TESTS_SITE_URL } from "#acceptance/features/support/constants/hooks.constants.ts";
+import { HTTP_STATUS_OK } from "#acceptance/features/support/constants/http.constants.ts";
 import { validateDataTableAndGetRows } from "#acceptance/features/support/helpers/datatable.helpers.ts";
 import type { GoatItWorld } from "#acceptance/features/support/types/world.types.ts";
 import {
@@ -13,8 +14,6 @@ import {
 } from "#acceptance/features/step-definitions/seo/helpers/seo.then-steps.helpers.ts";
 
 import { SEO_META_TAG_ROW_SCHEMA } from "./datatables/seo.datatables.schemas.ts";
-
-const HTTP_STATUS_OK = 200;
 
 const HTTP_STATUS_NOT_FOUND = 404;
 

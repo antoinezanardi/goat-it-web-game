@@ -3,7 +3,7 @@ import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-bran
 const STAGING_SITE_ENVIRONMENT = "staging";
 const STAGING_BLUEPRINT_BLUE = "#082b5e";
 
-const PRODUCTION_SITE_BRANDING: SiteBranding = {
+const PRODUCTION_SITE_BRANDING = {
   shortName: "Goat It",
   manifestNameSuffix: "",
   manifestId: "/",
@@ -18,9 +18,9 @@ const PRODUCTION_SITE_BRANDING: SiteBranding = {
   ogImageWidth: 1200,
   ogImageHeight: 600,
   ogImageType: "image/png",
-};
+} as const satisfies SiteBranding;
 
-const STAGING_SITE_BRANDING: SiteBranding = {
+const STAGING_SITE_BRANDING = {
   shortName: "Goat It Staging",
   manifestNameSuffix: " (Staging)",
   manifestId: "/?env=staging",
@@ -35,7 +35,7 @@ const STAGING_SITE_BRANDING: SiteBranding = {
   ogImageWidth: 1200,
   ogImageHeight: 600,
   ogImageType: "image/png",
-};
+} as const satisfies SiteBranding;
 
 export {
   PRODUCTION_SITE_BRANDING,

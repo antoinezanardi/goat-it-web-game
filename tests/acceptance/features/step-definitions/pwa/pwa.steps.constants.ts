@@ -2,7 +2,6 @@ import path from "node:path";
 
 import { SHARED_BUILD_DIR } from "#acceptance/features/support/constants/hooks.constants.ts";
 
-const HTTP_STATUS_OK = 200;
 const PWA_OFFLINE_PAGE_TEST_ID = "offline-page";
 const PWA_OFFLINE_RETRY_LINK_TEST_ID = "offline-retry-link";
 const PWA_CONNECTIVITY_STATUS_TEST_ID = "connectivity-status";
@@ -31,7 +30,6 @@ const PWA_STAGING_MANIFEST_IDENTITY = {
 } as const;
 
 export {
-  HTTP_STATUS_OK,
   PWA_BUILD_OFFLINE_FALLBACK_FILE,
   PWA_BUILD_PUBLIC_DIRECTORY,
   PWA_BUILD_SERVICE_WORKER_FILE,

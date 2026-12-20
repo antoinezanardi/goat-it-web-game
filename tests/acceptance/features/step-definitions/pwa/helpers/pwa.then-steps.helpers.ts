@@ -6,8 +6,8 @@ import type { Page } from "@playwright/test";
 import { z } from "zod";
 
 import { ACCEPTANCE_TESTS_DEFAULT_LOCALE } from "#acceptance/features/support/constants/hooks.constants.ts";
+import { HTTP_STATUS_OK } from "#acceptance/features/support/constants/http.constants.ts";
 import {
-  HTTP_STATUS_OK,
   PWA_BUILD_OFFLINE_FALLBACK_FILE,
   PWA_BUILD_PUBLIC_DIRECTORY,
   PWA_BUILD_SERVICE_WORKER_FILE,
