@@ -135,7 +135,7 @@
     "mongodb": "^7.10.0",
     "nuxt": "^4.7.1",
     "nuxt-schema-org": "^7.2.0",
-    "nuxt-seo-utils": "^9.2.0",
+    "nuxt-seo-utils": "^9.2.1",
     "nuxt-site-config": "^5.2.0",
     "nuxtseo-devtools-host": "^1.0.4",
     "nuxtseo-layer-devtools": "^6.0.3",
