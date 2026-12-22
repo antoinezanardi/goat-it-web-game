@@ -141,7 +141,7 @@
     "nuxtseo-layer-devtools": "^6.0.3",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "playwright": "^1.66.1",
     "playwright-core": "^1.66.1",
     "radashi": "^13.1.2",
