@@ -348,7 +348,7 @@ importers:
         specifier: ^7.0.2009
         version: 7.0.2009
       pinia:
-        specifier: ^4.1.0
+        specifier: ^4.1.1
         version: 4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.46(typescript@6.0.3))
       pino:
         specifier: ^10.4.0
