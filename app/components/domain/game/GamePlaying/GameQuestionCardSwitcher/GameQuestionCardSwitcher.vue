@@ -172,7 +172,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-[calc(100dvh-10rem)] max-w-3xl md:max-h-162.5 mx-auto relative">
+  <div class="flex-1 max-w-3xl md:max-h-162.5 min-h-0 relative w-full">
     <div
       v-for="(slot, index) in ringSlots"
       :key="index"
