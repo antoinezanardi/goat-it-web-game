@@ -145,7 +145,7 @@
     "playwright": "^1.66.1",
     "playwright-core": "^1.66.1",
     "radashi": "^13.1.2",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "semantic-release": "^26.0.2",
     "semantic-release-export-data": "^1.2.0",
     "size-limit": "14.3.0",
