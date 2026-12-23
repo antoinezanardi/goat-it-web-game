@@ -9,7 +9,7 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV CI="true"
 
-RUN npm install -g pnpm@12.29.0
+RUN npm install -g pnpm@12.30.1
 
 RUN mkdir -p "$PNPM_HOME" && chown node:node "$PNPM_HOME"
 
