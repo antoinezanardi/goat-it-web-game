@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { CSP_MODES, LOG_LEVELS } from "#shared/constants/runtime-config.constants";
 import type { AppRuntimeConfig, SentryEnvironment } from "#shared/types/runtime-config.types";
+import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-branding.types";
 import { BOOLEAN_MESSAGE, INVALID_URL_MESSAGE, RATE_LIMIT_NUMBER_MESSAGE } from "#server/utils/env/helpers/env-validation/env-validation.constants";
 
 const BASE_URL_SCHEMA = z.string({ error: INVALID_URL_MESSAGE }).superRefine((value, context) => {
@@ -28,6 +29,7 @@ const SENTRY_RUNTIME_CONFIG_SCHEMA = z.object({
 
 const PUBLIC_RUNTIME_CONFIG_SCHEMA = z.object({
   defaultLocale: z.enum(LOCALES, { error: "must be one of the supported locales." }),
+  siteBranding: z.custom<SiteBranding>(),
   sentry: SENTRY_RUNTIME_CONFIG_SCHEMA,
 });
 

@@ -8,6 +8,7 @@ const { fetchAndStoreQuestionThemes } = questionThemesStore;
 const { handleGoatItApiError } = useGoatItApiErrorToast();
 const { locale, t } = useI18n();
 const route = useRoute();
+const { siteBranding } = useRuntimeConfig().public;
 const isScriptlessRoute = Boolean(getRouteRules({ path: route.path }).noScripts);
 
 async function fetchQuestionThemes(): Promise<void> {
@@ -28,19 +29,25 @@ if (!isScriptlessRoute) {
 useHead({
   link: [
     { rel: "manifest", href: "/manifest.webmanifest" },
-    { rel: "apple-touch-icon", href: "/pwa/apple-touch-icon.png" },
+    { rel: "icon", href: siteBranding.faviconPath, type: "image/x-icon", sizes: "48x48 32x32" },
+    { rel: "apple-touch-icon", href: siteBranding.appleTouchIconPath },
     { rel: "preload", href: "/fonts/Geist/geist-latin.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" },
   ],
   meta: [
-    { name: "theme-color", content: "#09090b" },
+    { name: "theme-color", content: siteBranding.themeColor },
     { name: "mobile-web-app-capable", content: "yes" },
     { name: "apple-mobile-web-app-capable", content: "yes" },
     { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-    { name: "apple-mobile-web-app-title", content: SITE_NAME },
+    { name: "apple-mobile-web-app-title", content: siteBranding.shortName },
+    { property: "og:image:type", content: siteBranding.ogImageType },
   ],
 });
 
 useSeoMeta({
+  ogImage: siteBranding.ogImagePath,
+  ogImageWidth: siteBranding.ogImageWidth,
+  ogImageHeight: siteBranding.ogImageHeight,
+  twitterImage: siteBranding.ogImagePath,
   ogImageAlt: () => t("seo.imageAlt"),
   twitterImageAlt: () => t("seo.imageAlt"),
 });
@@ -59,9 +66,9 @@ useSchemaOrg([
     inLanguage: () => locale.value,
     primaryImageOfPage: {
       "@type": "ImageObject",
-      "url": "/og-image.png",
-      "width": 1200,
-      "height": 600,
+      "url": siteBranding.ogImagePath,
+      "width": siteBranding.ogImageWidth,
+      "height": siteBranding.ogImageHeight,
     },
   }),
 ]);

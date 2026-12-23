@@ -8,6 +8,11 @@ Feature: 📱 Progressive Web App
   Scenario: 📱 The web manifest is localized to the default locale
     Given the user is on home page
     Then the web manifest should be localized to the default locale
+    And the web manifest should carry the staging identity
+
+  Scenario: 📱 The manifest icons are served and are valid PNGs
+    Given the user is on home page
+    Then the web manifest icons should be served as PNG images
 
   Scenario: 📱 The viewport supports full-screen safe areas
     Given the user is on home page
@@ -15,11 +20,11 @@ Feature: 📱 Progressive Web App
 
   Scenario: 📱 The theme color meta tag is present with the correct value
     Given the user is on home page
-    Then the theme color meta tag should have content "#09090b"
+    Then the theme color meta tag should have content "#082b5e"
 
   Scenario: 📱 The apple touch icon link is present in the document head
     Given the user is on home page
-    Then the apple touch icon link should be present in the document head
+    Then the apple touch icon link should point to "/pwa/staging/apple-touch-icon.png"
 
   Scenario: 📱 The mobile web app capable meta tag is present
     Given the user is on home page
@@ -29,7 +34,7 @@ Feature: 📱 Progressive Web App
     Given the user is on home page
     Then the apple mobile web app capable meta tag should be present
     And the apple mobile web app status bar style meta tag should have content "black-translucent"
-    And the apple mobile web app title meta tag should have content "Goat It"
+    And the apple mobile web app title meta tag should have content "Goat It Staging"
 
   Scenario: 📱 The service worker registers and becomes active after page load
     Given the user is on home page

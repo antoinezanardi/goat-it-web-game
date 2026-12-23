@@ -1,21 +1,24 @@
-import { SITE_NAME } from "#shared/constants/site.constants.ts";
 import {
-  PWA_MANIFEST_BACKGROUND_COLOR,
   PWA_MANIFEST_CATEGORIES,
   PWA_MANIFEST_DIR,
   PWA_MANIFEST_DISPLAY,
   PWA_MANIFEST_DISPLAY_OVERRIDE,
-  PWA_MANIFEST_ICONS,
-  PWA_MANIFEST_ID,
   PWA_MANIFEST_ORIENTATION,
   PWA_MANIFEST_SCREENSHOTS,
   PWA_MANIFEST_SCOPE,
-  PWA_MANIFEST_SHORTCUT_ICONS,
   PWA_MANIFEST_SHORTCUT_URL,
   PWA_MANIFEST_START_URL,
-  PWA_MANIFEST_THEME_COLOR,
 } from "#shared/utils/helpers/pwa/manifest/pwa-manifest.constants.ts";
-import type { BuildPwaManifestOptions, PwaManifest } from "#shared/utils/helpers/pwa/manifest/pwa-manifest.types.ts";
+import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-branding.types.ts";
+import type { BuildPwaManifestOptions, PwaManifest, PwaManifestIcon } from "#shared/utils/helpers/pwa/manifest/pwa-manifest.types.ts";
+
+function buildPwaManifestIcons(branding: SiteBranding): PwaManifestIcon[] {
+  return [
+    { src: branding.icon192Path, sizes: "192x192", type: "image/png" },
+    { src: branding.icon512Path, sizes: "512x512", type: "image/png" },
+    { src: branding.iconMaskablePath, sizes: "512x512", type: "image/png", purpose: "maskable" },
+  ];
+}
 
 /**
  * Builds the localized web app manifest for the default locale.
@@ -23,13 +26,15 @@ import type { BuildPwaManifestOptions, PwaManifest } from "#shared/utils/helpers
  * Runtime locale changes do not rebuild this manifest; it is a build-time artifact.
  */
 function buildPwaManifest(options: BuildPwaManifestOptions): PwaManifest {
+  const { branding } = options;
+
   return {
-    id: PWA_MANIFEST_ID,
-    name: options.translations.name,
-    short_name: SITE_NAME,
+    id: branding.manifestId,
+    name: `${options.translations.name}${branding.manifestNameSuffix}`,
+    short_name: branding.shortName,
     description: options.translations.description,
-    theme_color: PWA_MANIFEST_THEME_COLOR,
-    background_color: PWA_MANIFEST_BACKGROUND_COLOR,
+    theme_color: branding.themeColor,
+    background_color: branding.backgroundColor,
     display: PWA_MANIFEST_DISPLAY,
     display_override: [...PWA_MANIFEST_DISPLAY_OVERRIDE],
     orientation: PWA_MANIFEST_ORIENTATION,
@@ -37,14 +42,14 @@ function buildPwaManifest(options: BuildPwaManifestOptions): PwaManifest {
     start_url: PWA_MANIFEST_START_URL,
     lang: options.locale,
     dir: PWA_MANIFEST_DIR,
-    icons: [...PWA_MANIFEST_ICONS],
+    icons: buildPwaManifestIcons(branding),
     screenshots: [...PWA_MANIFEST_SCREENSHOTS],
     shortcuts: [
       {
         name: options.translations.shortcutName,
         short_name: options.translations.shortcutName,
         url: PWA_MANIFEST_SHORTCUT_URL,
-        icons: [...PWA_MANIFEST_SHORTCUT_ICONS],
+        icons: [{ src: branding.icon192Path, sizes: "192x192" }],
       },
     ],
     categories: [...PWA_MANIFEST_CATEGORIES],

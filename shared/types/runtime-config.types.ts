@@ -2,6 +2,7 @@ import type { Locale } from "@goat-it/schemas/shared/locale";
 import type { ArrayValues } from "type-fest";
 
 import type { CSP_MODES, LOG_LEVELS, SENTRY_ENVIRONMENTS } from "#shared/constants/runtime-config.constants";
+import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-branding.types";
 
 /**
  * Content-Security-Policy enforcement mode.
@@ -51,6 +52,8 @@ type AppRuntimeConfig = {
   public: {
     /** Locale used when no valid locale cookie is present. */
     defaultLocale: Locale;
+    /** Build-time branding of the deployment environment (icons, colors, social image). */
+    siteBranding: SiteBranding;
     sentry: {
       /** Sentry ingest DSN; a public ingest identifier, never a secret. */
       dsn: string;
