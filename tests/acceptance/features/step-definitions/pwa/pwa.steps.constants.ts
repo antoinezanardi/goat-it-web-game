@@ -21,6 +21,13 @@ const PWA_PRECACHE_MAXIMUM_ENTRY_COUNT = 10;
 const PWA_PRECACHE_MAXIMUM_BYTES = 524_288;
 const PWA_PRELOADED_FONT_PATH = "/fonts/Geist/geist-latin.woff2";
 const PWA_LOCALES_DIRECTORY = path.resolve(process.cwd(), "app/i18n/locales");
+const PWA_STAGING_MANIFEST_IDENTITY = {
+  color: "#082b5e",
+  iconPaths: ["/pwa/staging/pwa-192x192.png", "/pwa/staging/pwa-512x512.png", "/pwa/staging/pwa-512x512-maskable.png"],
+  id: "/?env=staging",
+  nameSuffix: " (Staging)",
+  shortName: "Goat It Staging",
+} as const;
 
 export {
   PWA_BUILD_OFFLINE_FALLBACK_FILE,
@@ -42,4 +49,5 @@ export {
   PWA_RANDOM_QUESTIONS_ROUTE_PATTERN,
   PWA_SERVICE_WORKER_PRECACHE_TIMEOUT_IN_MS,
   PWA_SERVICE_WORKER_SCRIPT_RESOURCE_TYPE,
+  PWA_STAGING_MANIFEST_IDENTITY,
 };

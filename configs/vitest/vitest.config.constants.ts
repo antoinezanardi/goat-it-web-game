@@ -4,6 +4,8 @@ import type { ModuleOptions as SitemapModuleOptions } from "@nuxtjs/sitemap";
 import type { NuxtConfig } from "@nuxt/schema";
 import type { InlineConfig } from "vitest/node";
 
+import { PRODUCTION_SITE_BRANDING } from "../../shared/utils/helpers/site/branding/site-branding.constants.ts";
+
 import type { VitestProjectNames } from "./vitest.config.enums.ts";
 
 type UnitTestNuxtOverrides = NuxtConfig & {
@@ -49,6 +51,7 @@ const UNIT_TEST_NUXT_OVERRIDES: UnitTestNuxtOverrides = {
     logger: { level: "info" },
     public: {
       defaultLocale: "en",
+      siteBranding: PRODUCTION_SITE_BRANDING,
       sentry: {
         dsn: "",
         environment: "staging",

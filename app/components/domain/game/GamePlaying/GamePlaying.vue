@@ -85,8 +85,8 @@ onKeyStroke("ArrowRight", event => onQuestionShortcut(event, "forward"), { dedup
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col">
-    <div class="flex flex-1 items-center justify-center mt-14 py-4">
+  <div class="flex flex-1 flex-col min-h-0">
+    <div class="flex flex-1 flex-col items-center justify-center min-h-0 mt-[calc(2.5rem+max(1rem,env(safe-area-inset-top)))] py-4">
       <GameQuestionCardSwitcher
         class="w-full"
         :current-index="props.currentIndex"

@@ -25,19 +25,21 @@ Consequences:
 
 ## 2. Social images and alt texts
 
-All routes share one static Open Graph image, `public/og-image.png` (1200×600), resolved by the `nuxt-seo-utils` filename convention. Per-page images are an optional follow-up and are out of scope.
+All routes share one static Open Graph image per environment (1200×600): `public/og-image.png` in production and `public/staging/og-image.png` on staging (a temporary derived image the maintainer replaces at the same path and size). The path comes from `resolveSiteBranding` (`shared/utils/helpers/site/branding/`), which follows `NUXT_SITE_ENV`. Per-page images are an optional follow-up and are out of scope.
 
-Because the banner is shared, the alt text is a single global localized key, `seo.imageAlt`, applied once in `app/App.vue` through `useSeoMeta` (`ogImageAlt` and `twitterImageAlt`). Declaring `ogImageAlt` without `ogImage` keeps the default image dimensions and type; `twitterImageAlt` must be declared explicitly because Twitter alt text is never inferred.
+`seo.metaDataFiles` is `false` in `nuxt.config.ts`: the `nuxt-seo-utils` filename inference only scans the top level of `public/` and would keep emitting the production og-image and favicon tags (with stale dimensions) on staging. Everything it inferred is declared explicitly in `app/App.vue`: `useSeoMeta` sets `ogImage`, `twitterImage`, `ogImageWidth` and `ogImageHeight`, and `useHead` sets `og:image:type`, the favicon and the apple-touch-icon links. Relative image paths are resolved against `site.url` server-side by the module. The switch is global: a page-directory og-image would need it re-enabled.
+
+Because the banner is shared, the alt text is a single global localized key, `seo.imageAlt`, applied once in `app/App.vue` through `useSeoMeta` (`ogImageAlt` and `twitterImageAlt`). `twitterImageAlt` must be declared explicitly because Twitter alt text is never inferred.
 
 Module-level alt options (`public/og-image.alt.txt`, `seo.meta`) are static at build time and cannot be localized, which is why the alt lives in a reactive `useSeoMeta`.
 
 ## 3. Structured data identity
 
-`nuxt-schema-org` emits a site-wide `Organization` identity declared in `nuxt.config.ts` (`schemaOrg.identity`), with the site name, contact email, GitHub `sameAs`, founding date (the first commit on GitHub, 2025-10-11) and a 512×512 `ImageObject` logo.
+`nuxt-schema-org` emits a site-wide `Organization` identity declared in `nuxt.config.ts` (`schemaOrg.identity`), with the site name, contact email, GitHub `sameAs`, founding date (the first commit on GitHub, 2025-10-11) and a 512×512 `ImageObject` logo (the branding `icon512Path`).
 
 The module also emits a referenced `ImageObject` logo node. The logo is a PNG because the only files under `public/img/logo/` are AVIF, which is less reliable for rich results.
 
-`app/App.vue` completes the identity with the localized site description and `home.tagline` as `slogan`, adds the localized `WebSite.description` and `WebPage.inLanguage`, and points `WebPage.primaryImageOfPage` at the shared 1200×600 social image.
+`app/App.vue` completes the identity with the localized site description and `home.tagline` as `slogan`, adds the localized `WebSite.description` and `WebPage.inLanguage`, and points `WebPage.primaryImageOfPage` at the environment's 1200×600 social image.
 
 The identity is additive: the implicit `WebSite` and `WebPage` nodes keep their `@id`/`@type`, and `WebSite.publisher` / `WebPage.about` point to the identity. Keep `schemaOrg.defaults` at its default (`true`); setting `defaults: false` also disables the identity.
 
@@ -45,7 +47,7 @@ The identity is additive: the implicit `WebSite` and `WebPage` nodes keep their 
 
 This is intentional because crawlers consume the SSR HTML; enabling `reactive` would ship the schema-org runtime to the client for no SEO gain.
 
-Acceptance assertions parse every `ld+json` script, flatten `@graph`, and assert the `Organization` name, its enriched identity fields, its logo relationship, and a logo `contentUrl` ending with `/pwa/pwa-512x512.png`. They also assert the `WebSite` description, `WebPage.inLanguage` and the `primaryImageOfPage` social image.
+Acceptance assertions parse every `ld+json` script, flatten `@graph`, and assert the `Organization` name, its enriched identity fields, its logo relationship, and a logo `contentUrl` ending with `/pwa/staging/pwa-512x512.png` (acceptance builds use `staging`). They also assert the `WebSite` description, `WebPage.inLanguage` and the `primaryImageOfPage` social image.
 
 ## 4. Sitemap, indexability and `validateAppHead`
 

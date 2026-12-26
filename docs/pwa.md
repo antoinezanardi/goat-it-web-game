@@ -11,16 +11,31 @@ from the default locale's `home`/`seo` translations loaded by
 `shared/utils/helpers/pwa/manifest/load-pwa-manifest-translations.helpers.ts`; `nuxt.config.ts` only wires
 the locale file reader. It uses the build-time `NUXT_PUBLIC_DEFAULT_LOCALE` (falling back to
 `DEFAULT_LOCALE_FALLBACK`) for `name`, `description`, `lang`, and the play shortcut label, and adds
-`id: "/"`, `dir: "ltr"`, and `display_override: ["standalone", "minimal-ui"]`. Build and runtime default
+the branding-driven `id`, `dir: "ltr"`, and `display_override: ["standalone", "minimal-ui"]`. Build and runtime default
 locales must match: switching locale in the app does not regenerate the installed manifest. Icons,
 screenshots, colors, display mode, and categories remain static. The update strategy is
 `registerType: "autoUpdate"`: with the Nuxt client registration plugin the generated Workbox config sets
 `clientsClaim` and `skipWaiting`, so a new service worker takes control without a prompt.
 
+### Environment branding
+
+Branding is resolved once at build time by `resolveSiteBranding` (`shared/utils/helpers/site/branding/`) from the
+same `NUXT_SITE_ENV` value as `site.env`. Only `staging` gets a variant; `production`, `development` and any other
+value keep the production branding (`/pwa/*`, `/favicon.ico`, `/og-image.png`, theme `#09090b`, `id: "/"`).
+
+Staging differs by icons (`public/pwa/staging/`: 192, 512, maskable, apple-touch-icon), favicon and social image
+(`public/staging/`), theme/background color (blueprint blue `#082b5e`), `short_name` and Apple title
+(`Goat It Staging`), manifest `name` (localized title followed by ` (Staging)`), and manifest `id` (`/?env=staging`).
+`scope`, `start_url`, screenshots, description, and the in-app logo are shared. The distinct `id` lets staging and
+production be installed side by side; installs made before this change keep the old `id` and show up as a second
+app after the update. `public/img/logo/staging/logo-source.png` is the source the staging assets were generated from;
+`public/staging/og-image.png` is a temporary derived image to be overwritten at the same path and 1200x600 size.
+`App.vue` reads the resolved branding from `runtimeConfig.public.siteBranding`.
+
 ### iOS standalone display
 
 `App.vue` emits `mobile-web-app-capable` and `apple-mobile-web-app-capable`, a `black-translucent` status bar,
-and the `Goat It` Apple title. `app.head.viewport` includes `viewport-fit=cover`, so the layout draws under
+and the Apple title from the environment branding (`Goat It`, `Goat It Staging` on staging). `app.head.viewport` includes `viewport-fit=cover`, so the layout draws under
 the status bar and home indicator; edge-anchored controls add `env(safe-area-inset-*)` padding: home and game
 top controls, the home footer, the docs shell and back-to-top button, the game sidebar header/footer, and the
 game action bar. The offline indicator uses the top inset.

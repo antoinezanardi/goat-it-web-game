@@ -287,7 +287,8 @@ Layouts remain at `app/layouts/<Layout>/` with stable filenames/path-derived key
   worker source. Behavior and limitations are owned by [PWA](pwa.md).
 - Manifest generation: `shared/utils/helpers/pwa/manifest/` owns the pure localized-manifest builder and the
   validated translation loader (unit-tested in the `node` project). `nuxt.config.ts` keeps only the locale
-  file I/O wiring, the default-locale resolution call, and the Workbox configuration.
+  file I/O wiring, the default-locale resolution call, and the Workbox configuration. The builder receives the
+  resolved `SiteBranding` (icons, colors, `id`, short name, name suffix) and never reads the environment itself.
 
 ## 5. Shared architecture
 
@@ -450,7 +451,9 @@ Do not add a new root folder simply because a concept is shared. Pick an establi
 
 ### 9.1 Environment indexability
 
-`site.env` in `nuxt.config.ts` controls whether `@nuxtjs/robots` treats the deployment as indexable, and the same value gates the sitemap. It resolves from `NUXT_SITE_ENV`, falling back to `production` only when `NODE_ENV` is `production`; every other value is treated as non-production. The pure resolver lives in `../shared/utils/helpers/site/site-environment.helpers.ts` and is unit-tested.
+`site.env` in `nuxt.config.ts` controls whether `@nuxtjs/robots` treats the deployment as indexable, and the same value gates the sitemap. It resolves from `NUXT_SITE_ENV`, falling back to `production` only when `NODE_ENV` is `production`; every other value is treated as non-production. The pure resolver lives in `../shared/utils/helpers/site/environment/site-environment.helpers.ts` and is unit-tested. Shared site helpers are split per responsibility under `shared/utils/helpers/site/`: `environment/` resolves the environment and `branding/` resolves the per-environment branding (`resolveSiteBranding`, the single source of icon paths, colors, manifest identity and social image).
+
+The branding follows the same resolved `NUXT_SITE_ENV`: `staging` gets its own assets under `public/pwa/staging/` and `public/staging/`; every other value keeps the production branding.
 
 `NUXT_SITE_ENV` is read at build time (for `site.env`, `sitemap.enabled`, prerendered sitemap and static robots rules) and again by `nuxt-site-config` at runtime, where `NUXT_SITE_*` variables outrank build-time site config for SSR robots headers/meta and `/robots.txt`. Keep the same value at build and runtime. Runtime env cannot re-enable or regenerate a sitemap disabled at build time.
 

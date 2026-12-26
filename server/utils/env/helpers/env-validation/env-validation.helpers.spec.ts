@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RuntimeConfigOverrides } from "~~/tests/unit/utils/types/runtime-config.types";
 
 import type { AppRuntimeConfig, CspMode, LogLevel, SentryEnvironment } from "#shared/types/runtime-config.types";
+import { PRODUCTION_SITE_BRANDING } from "#shared/utils/helpers/site/branding/site-branding.constants";
 import { validateAppRuntimeConfig } from "#server/utils/env/helpers/env-validation/env-validation.helpers";
 import { APP_RUNTIME_CONFIG_SCHEMA } from "#server/utils/env/helpers/env-validation/env-validation.schemas";
 
@@ -21,6 +22,7 @@ function buildAppRuntimeConfig(overrides: RuntimeConfigOverrides = {}): AppRunti
     logger: { level: overrides.logLevel ?? "info" },
     public: {
       defaultLocale: overrides.defaultLocale ?? "en",
+      siteBranding: PRODUCTION_SITE_BRANDING,
       sentry: {
         dsn: overrides.sentryDsn ?? "https://public@o123.ingest.us.sentry.io/456",
         environment: "sentryEnvironment" in overrides ? overrides.sentryEnvironment : "production",

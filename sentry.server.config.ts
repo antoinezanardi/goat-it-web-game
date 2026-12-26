@@ -4,7 +4,7 @@ import { buildSentryInitConfig } from "#shared/utils/helpers/sentry/configuratio
 import { isSentryEnabled } from "#shared/utils/helpers/sentry/configuration/is-sentry-enabled.helpers";
 import { resolveSentryEnvironment } from "#shared/utils/helpers/sentry/environment/sentry-environment.helpers";
 import { scrubSentryBreadcrumb, scrubSentryEvent } from "#shared/utils/helpers/sentry/scrubbing/scrub-sentry-data.helpers";
-import { resolveSiteEnvironment } from "#shared/utils/helpers/site/site-environment.helpers";
+import { resolveSiteEnvironment } from "#shared/utils/helpers/site/environment/site-environment.helpers";
 
 const environment = resolveSentryEnvironment(resolveSiteEnvironment(process.env));
 const dsn = process.env.NUXT_PUBLIC_SENTRY_DSN ?? "";

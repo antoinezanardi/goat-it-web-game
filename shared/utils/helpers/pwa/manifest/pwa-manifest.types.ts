@@ -1,5 +1,7 @@
 import type { Locale } from "@goat-it/schemas/shared/locale";
 
+import type { SiteBranding } from "#shared/utils/helpers/site/branding/site-branding.types.ts";
+
 /**
  * Localized strings used by the web app manifest.
  */
@@ -19,6 +21,8 @@ type BuildPwaManifestOptions = {
   /** Default locale the manifest is generated for. */
   locale: Locale;
   translations: PwaManifestTranslations;
+  /** Environment-specific identity, colors and icons. */
+  branding: SiteBranding;
 };
 
 /**

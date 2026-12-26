@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import { z } from "zod";
 
 import { ACCEPTANCE_TESTS_DEFAULT_LOCALE } from "#acceptance/features/support/constants/hooks.constants.ts";
+import { HTTP_STATUS_OK } from "#acceptance/features/support/constants/http.constants.ts";
 import {
   PWA_BUILD_OFFLINE_FALLBACK_FILE,
   PWA_BUILD_PUBLIC_DIRECTORY,
@@ -16,18 +17,29 @@ import {
   PWA_PRECACHE_MAXIMUM_BYTES,
   PWA_PRECACHE_MAXIMUM_ENTRY_COUNT,
   PWA_PRELOADED_FONT_PATH,
+  PWA_STAGING_MANIFEST_IDENTITY,
 } from "#acceptance/features/step-definitions/pwa/pwa.steps.constants.ts";
 
 const PWA_MANIFEST_SHORTCUT_SCHEMA = z.object({ name: z.string() });
 const PWA_MANIFEST_SHORTCUTS_SCHEMA = z.array(PWA_MANIFEST_SHORTCUT_SCHEMA).min(1);
+const PWA_MANIFEST_ICON_SCHEMA = z.object({
+  src: z.string(),
+  sizes: z.string(),
+  type: z.string(),
+  purpose: z.string().optional(),
+});
 const PWA_MANIFEST_SCHEMA = z.object({
+  background_color: z.string(),
   description: z.string(),
   dir: z.string(),
   display_override: z.array(z.string()),
+  icons: z.array(PWA_MANIFEST_ICON_SCHEMA),
   id: z.string(),
   lang: z.string(),
   name: z.string(),
+  short_name: z.string(),
   shortcuts: PWA_MANIFEST_SHORTCUTS_SCHEMA,
+  theme_color: z.string(),
 });
 
 const PWA_HOME_TRANSLATIONS_SCHEMA = z.object({
@@ -84,7 +96,7 @@ function expectStaticOfflineFallback(): void {
   });
 }
 
-async function expectWebManifestIsLocalizedToDefaultLocale(page: Page): Promise<void> {
+async function fetchWebManifest(page: Page): Promise<z.infer<typeof PWA_MANIFEST_SCHEMA>> {
   const response = await page.request.get(new URL("/manifest.webmanifest", page.url()).href);
 
   if (!response.ok()) {
@@ -92,7 +104,48 @@ async function expectWebManifestIsLocalizedToDefaultLocale(page: Page): Promise<
   }
 
   const payload: unknown = await response.json();
-  const manifest = PWA_MANIFEST_SCHEMA.parse(payload);
+
+  return PWA_MANIFEST_SCHEMA.parse(payload);
+}
+
+async function expectWebManifestCarriesStagingIdentity(page: Page): Promise<void> {
+  const manifest = await fetchWebManifest(page);
+  const seoTranslations = PWA_SEO_TRANSLATIONS_SCHEMA.parse(readLocaleJson("seo.json"));
+
+  expect({
+    backgroundColor: manifest.background_color,
+    icons: manifest.icons.map(icon => icon.src),
+    id: manifest.id,
+    name: manifest.name,
+    shortName: manifest.short_name,
+    themeColor: manifest.theme_color,
+  }).toStrictEqual({
+    backgroundColor: PWA_STAGING_MANIFEST_IDENTITY.color,
+    icons: PWA_STAGING_MANIFEST_IDENTITY.iconPaths,
+    id: PWA_STAGING_MANIFEST_IDENTITY.id,
+    name: `${seoTranslations.seo.home.title}${PWA_STAGING_MANIFEST_IDENTITY.nameSuffix}`,
+    shortName: PWA_STAGING_MANIFEST_IDENTITY.shortName,
+    themeColor: PWA_STAGING_MANIFEST_IDENTITY.color,
+  });
+}
+
+async function expectWebManifestIconsAreServedAsPng(page: Page): Promise<void> {
+  const manifest = await fetchWebManifest(page);
+  const responses = await Promise.all(manifest.icons.map(async icon => page.request.get(new URL(icon.src, page.url()).href)));
+
+  expect({
+    contentTypes: responses.map(response => response.headers()["content-type"]),
+    declaredTypes: manifest.icons.map(icon => icon.type),
+    statuses: responses.map(response => response.status()),
+  }).toStrictEqual({
+    contentTypes: manifest.icons.map(() => "image/png"),
+    declaredTypes: manifest.icons.map(() => "image/png"),
+    statuses: manifest.icons.map(() => HTTP_STATUS_OK),
+  });
+}
+
+async function expectWebManifestIsLocalizedToDefaultLocale(page: Page): Promise<void> {
+  const manifest = await fetchWebManifest(page);
   const homeTranslations = PWA_HOME_TRANSLATIONS_SCHEMA.parse(readLocaleJson("home.json"));
   const seoTranslations = PWA_SEO_TRANSLATIONS_SCHEMA.parse(readLocaleJson("seo.json"));
 
@@ -108,9 +161,9 @@ async function expectWebManifestIsLocalizedToDefaultLocale(page: Page): Promise<
     description: seoTranslations.seo.home.description,
     dir: "ltr",
     displayOverride: ["standalone", "minimal-ui"],
-    id: "/",
+    id: PWA_STAGING_MANIFEST_IDENTITY.id,
     lang: ACCEPTANCE_TESTS_DEFAULT_LOCALE,
-    name: seoTranslations.seo.home.title,
+    name: `${seoTranslations.seo.home.title}${PWA_STAGING_MANIFEST_IDENTITY.nameSuffix}`,
     shortcutName: homeTranslations.home.playButton,
   });
 }
@@ -152,7 +205,8 @@ function expectSlimServiceWorkerPrecache(): void {
     includesEntryStylesheet: precachedPaths.some(precachedPath => (/^\/_nuxt\/entry\.[^/]+\.css$/u).test(precachedPath)),
     includesOfflineFallback: precachedPaths.includes(PWA_OFFLINE_FALLBACK_PATH),
     includesPreloadedFont: precachedPaths.includes(PWA_PRELOADED_FONT_PATH),
-    precachesIcons: precachedPaths.some(precachedPath => precachedPath.startsWith("/pwa/pwa-") || precachedPath === "/pwa/apple-touch-icon.png"),
+    precachesIcons: precachedPaths.some(precachedPath => precachedPath.startsWith("/pwa/pwa-") || precachedPath.startsWith("/pwa/staging/") ||
+      precachedPath === "/pwa/apple-touch-icon.png"),
     precachesImages: precachedPaths.some(precachedPath => precachedPath.startsWith("/img/")),
     precachesLazyJavaScript: precachedPaths.some(precachedPath => (/^\/_nuxt\/.+\.js$/u).test(precachedPath)),
     precachesLocalizedBundles: precachedPaths.some(precachedPath => precachedPath.startsWith("/_i18n/")),
@@ -178,5 +232,7 @@ export {
   expectServiceWorkerPrecachesOfflineFallback,
   expectSlimServiceWorkerPrecache,
   expectStaticOfflineFallback,
+  expectWebManifestCarriesStagingIdentity,
+  expectWebManifestIconsAreServedAsPng,
   expectWebManifestIsLocalizedToDefaultLocale,
 };

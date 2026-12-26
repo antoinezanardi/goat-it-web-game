@@ -2,6 +2,8 @@ import type { DataTable } from "@cucumber/cucumber";
 import { Then } from "@cucumber/cucumber";
 import { expect } from "@playwright/test";
 
+import { ACCEPTANCE_TESTS_SITE_URL } from "#acceptance/features/support/constants/hooks.constants.ts";
+import { HTTP_STATUS_OK } from "#acceptance/features/support/constants/http.constants.ts";
 import { validateDataTableAndGetRows } from "#acceptance/features/support/helpers/datatable.helpers.ts";
 import type { GoatItWorld } from "#acceptance/features/support/types/world.types.ts";
 import {
@@ -12,8 +14,6 @@ import {
 } from "#acceptance/features/step-definitions/seo/helpers/seo.then-steps.helpers.ts";
 
 import { SEO_META_TAG_ROW_SCHEMA } from "./datatables/seo.datatables.schemas.ts";
-
-const HTTP_STATUS_OK = 200;
 
 const HTTP_STATUS_NOT_FOUND = 404;
 
@@ -30,6 +30,25 @@ Then(
       const selector = `head meta[${row.type}="${row.key}"]`;
       await expect(this.page.locator(selector)).toHaveAttribute("content", row.content);
     }
+  },
+);
+
+Then(
+  /^the meta tag with property "(?<property>[^"]*)" should be an absolute URL ending with "(?<suffix>[^"]*)"$/u,
+  async function(this: GoatItWorld, property: string, suffix: string): Promise<void> {
+    const response = await this.page.request.get(this.page.url());
+    const html = await response.text();
+    const metaTag = [...html.matchAll(/<meta\b[^>]*>/gu)].map(([tag]) => tag).find(tag => tag.includes(`"${property}"`));
+    const content = metaTag === undefined ? undefined : (/\bcontent="(?<content>[^"]*)"/u).exec(metaTag)?.groups?.content;
+
+    expect(content).toBe(`${ACCEPTANCE_TESTS_SITE_URL}${suffix}`);
+  },
+);
+
+Then(
+  /^the favicon link should point to "(?<href>[^"]*)"$/u,
+  async function(this: GoatItWorld, href: string): Promise<void> {
+    await expect(this.page.locator("head link[rel=\"icon\"]")).toHaveAttribute("href", href);
   },
 );
 
@@ -163,7 +182,7 @@ Then(
       "investigate, and find the answer.");
     expect(webSiteNode.inLanguage).toBe("en-US");
     expect(webPageNode.inLanguage).toBe("en");
-    expect(webPageNode.primaryImageOfPage?.contentUrl).toMatch(/\/og-image\.png$/u);
+    expect(webPageNode.primaryImageOfPage?.contentUrl).toMatch(/\/staging\/og-image\.png$/u);
     expect(webPageNode.primaryImageOfPage?.width).toBe(SOCIAL_IMAGE_WIDTH);
     expect(webPageNode.primaryImageOfPage?.height).toBe(SOCIAL_IMAGE_HEIGHT);
   },
@@ -200,23 +219,23 @@ Then(
     }
 
     expect(hasSchemaOrgGraphType(organizationLogoNode, "ImageObject")).toBe(true);
-    expect(organizationLogoNode.contentUrl?.endsWith("/pwa/pwa-512x512.png")).toBe(true);
+    expect(organizationLogoNode.contentUrl?.endsWith("/pwa/staging/pwa-512x512.png")).toBe(true);
   },
 );
 
 Then(
-  /^the schema.org graph should contain a logo image pointing to the PWA icon$/u,
+  /^the schema.org graph should contain a logo image pointing to the staging PWA icon$/u,
   async function(this: GoatItWorld): Promise<void> {
     const graphNodes = await collectSchemaOrgGraphNodes(this.page);
-    const logoImageNode = graphNodes.find(graphNode => hasSchemaOrgGraphType(graphNode, "ImageObject") && graphNode.contentUrl?.endsWith("/pwa/pwa-512x512.png") === true);
+    const logoImageNode = graphNodes.find(graphNode => hasSchemaOrgGraphType(graphNode, "ImageObject") && graphNode.contentUrl?.endsWith("/pwa/staging/pwa-512x512.png") === true);
 
     expect(logoImageNode).toBeDefined();
   },
 );
 
 Then(
-  /^the og:image should return a valid PNG image$/u,
-  async function(this: GoatItWorld): Promise<void> {
+  /^the og:image should return a valid PNG image at "(?<expectedPath>[^"]*)"$/u,
+  async function(this: GoatItWorld, expectedPath: string): Promise<void> {
     const metaLocator = this.page.locator("head meta[property=\"og:image\"]");
 
     await expect(metaLocator).toBeAttached();
@@ -228,6 +247,9 @@ Then(
     }
 
     const ogImagePath = new URL(ogImageUrl, this.page.url()).pathname;
+
+    expect(ogImagePath).toBe(expectedPath);
+
     const localOgImageUrl = new URL(ogImagePath, this.page.url());
 
     const response = await this.page.request.get(localOgImageUrl.toString());
